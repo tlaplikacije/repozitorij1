@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><title>Plesači v1</title>
+<meta name="claude:search" content="Interaktivni 3D model tradicijske drvene igračke iz Hrvatskog zagorja: par plesača na kolicima sa štapom. Povlačenjem prsta igračka se gura, a kotači preko valjka i vodoravne ploče vrte plesače. Klizačem se rastavlja na dijelove radi promatranja mehanizma. Gumb Boje pali i gasi šareni oslik na drvu. Jednostavna svijetla siva pozadina.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--poz:#e6e7e9;--tinta:#222427;--tamna:#34383d;--rub:#c6c9cd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--poz);color:var(--tinta);font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:500 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:44px;border:1px solid var(--rub);border-radius:8px;padding:0 14px;background:#fff;color:var(--tinta);cursor:pointer}
+button[aria-pressed=true]{background:var(--tamna);color:#fff}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#st{position:fixed;left:16px;top:14px;font-size:14px;color:#55595f;margin:0;pointer-events:none}
+#dno{position:fixed;left:0;right:0;bottom:0;padding:0 16px 10px;display:grid;gap:10px;max-width:720px;margin:auto}
+#gumbi{display:flex;flex-wrap:wrap;gap:8px}
+#rl{flex:1 1 150px;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;background:#fff;border:1px solid var(--rub);border-radius:8px;font-weight:500;font-size:15px}
+#ras{flex:1;height:44px;margin:0;accent-color:var(--tamna);cursor:pointer}
+#guraj{height:60px;border:1px solid var(--rub);border-radius:8px;background:#fff;display:grid;place-items:center;font-weight:500;touch-action:none;cursor:ew-resize;position:relative;overflow:hidden}
+#guraj::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#8b9097 0 1px,transparent 1px 22px);background-size:22px 10px;background-position:var(--p,0px) 0}
+#pot{display:flex;justify-self:end;align-items:center;gap:4px;font-size:13px;background:var(--poz);border-radius:14px;padding-left:12px}
+#i{width:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+#i span{width:26px;height:26px;border-radius:50%;background:var(--tinta);color:var(--poz);display:grid;place-items:center}
+#info{border:0;border-radius:12px;background:#fff;color:var(--tinta);max-width:min(440px,calc(100vw - 32px));padding:20px}
+#info::backdrop{background:#0008}#info h2{margin:0 0 8px;font-size:20px}#info p{margin:0 0 10px}
+@media(max-width:480px){#gumbi{gap:6px}#gumbi button{padding:0 11px}#rl{padding:0 10px;gap:8px}}
+</style></head><body>
+<canvas id="c" aria-label="3D model plesača na kolicima. Povuci za okretanje pogleda."></canvas>
+<p id="st" role="status">Učitavam model…</p>
+<div id="dno">
+<div id="gumbi"><button id="sam" aria-pressed="false">Hoda sama</button><button id="boje" aria-pressed="false">Boje</button><label id="rl" for="ras">Rastavi<input id="ras" type="range" min="0" max="100" value="0"></label></div>
+<div id="guraj" role="slider" tabindex="0" aria-label="Guraj igračku" aria-valuenow="0">Povuci i guraj igračku</div>
+<div id="pot"><span>© 2026 Toni Lončar · CC BY-NC</span><button id="i" aria-label="O aplikaciji"><span>i</span></button></div>
+</div>
+<dialog id="info"><h2>Plesači</h2>
+<p>Tradicijska drvena igračka iz Hrvatskog zagorja. Dok je dijete gura štapom, par se vrti. Umijeće izrade tih igračaka upisano je na UNESCO-ov popis 2009. godine.</p>
+<p>Pokret prenosi trenje. Kotači okreću osovinu, a s njom i valjak s kožnim obručem. Na valjku leži vodoravna ploča. Valjak je dodiruje izvan središta, pa je okreće, a ona okomitom osovinom vrti plesače. Težina plesača pritišće ploču na valjak. Jedan puni okret para traži oko 29 cm puta.</p>
+<p>Ovo je rekonstrukcija. Pouzdano je da su plesači na kotačima, da imaju štap i da se vrte. Mehanizam, mjere i oblik likova su pretpostavka, jer točan opis još nije pronađen. Oslik je nov, u duhu zagorskih motiva i narodne nošnje.</p>
+<p>Verzija 1 · 22. 12. 2026.<br>TLaplikacije@gmail.com</p><button id="x">Zatvori</button></dialog>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const $=i=>document.getElementById(i);
+$('i').onclick=()=>$('info').showModal();$('x').onclick=()=>$('info').close();
+try{
+const T=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js'),{RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'),{napravi}=await import('./plesaci-model.js');
+const mirno=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ren=new T.WebGLRenderer({canvas:$('c'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+const sc=new T.Scene;sc.background=new T.Color('#e6e7e9');
+sc.environment=new T.PMREMGenerator(ren).fromScene(new RoomEnvironment,.04).texture;sc.environmentIntensity=.55;
+const sun=new T.DirectionalLight('#fff4dc',1.9);sun.position.set(-.35,.9,.35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-.45,right:.45,top:.6,bottom:-.6,near:.1,far:2});sun.shadow.bias=-.0004;sun.shadow.normalBias=.0012;sun.shadow.radius=4;sc.add(sun);
+// pod: sjena i mreža od 5 cm koja pokazuje put
+const sj=new T.Mesh(new T.PlaneGeometry(4,4),new T.ShadowMaterial({color:'#000',opacity:.24}));sj.rotation.x=-Math.PI/2;sj.receiveShadow=true;sc.add(sj);
+const pc=document.createElement('canvas');pc.width=pc.height=256;{const g=pc.getContext('2d');g.fillStyle='#b9bdc2';g.fillRect(0,0,256,3);g.fillRect(0,0,3,256)}
+const pt=new T.CanvasTexture(pc);pt.colorSpace=T.SRGBColorSpace;pt.wrapS=pt.wrapT=T.RepeatWrapping;pt.anisotropy=16;const PD=.05;pt.repeat.set(4/PD,4/PD);pt.offset.x=.5;
+const pod=new T.Mesh(new T.PlaneGeometry(4,4),new T.MeshBasicMaterial({map:pt,transparent:true,toneMapped:false}));pod.rotation.x=-Math.PI/2;pod.position.y=-.0008;sc.add(pod);sc.fog=new T.Fog('#e6e7e9',.8,1.9);
+const cam=new T.PerspectiveCamera(32,1,.02,10),oc=new OrbitControls(cam,ren.domElement);oc.enableDamping=true;oc.enablePan=false;oc.minDistance=.15;oc.maxDistance=2.4;oc.maxPolarAngle=1.62;
+const ig=napravi(T);ig.korijen.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});sc.add(ig.korijen);
+// uvod: hoda rastavljena, sastavi se za 5 s, uspori i stane
+let uvod=mirno?null:{t:0,hod:true},tr=2.2,ex=mirno?0:1,exC=ex,exP=0,put=0,v=0,sam=!mirno,cilj=null;
+const vel=()=>{const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,w<700?-w*.03:-w*.06,w<700?h*.06:h*.07,w,h);cam.updateProjectionMatrix()};
+addEventListener('resize',vel);vel();{const a=innerWidth/innerHeight,u=a<1?Math.min(1.7,.6/a+.32):1;cam.position.set(-.4*u,.3*u,.44*u);oc.target.set(0,.085,-.02);cam.position.y+=.05}
+const tip=(id,f)=>$(id).onclick=()=>{const n=$(id).getAttribute('aria-pressed')!='true';$(id).setAttribute('aria-pressed',n);f(n)};
+$('sam').setAttribute('aria-pressed',sam);tip('sam',n=>{sam=n;tr=2.2;if(uvod)uvod.hod=false});
+let osl=null;tip('boje',n=>{osl||=ig.oslik();for(const[o,d,m]of osl)o.material=n?m:d});
+$('ras').value=ex*100;$('ras').oninput=e=>{uvod=null;exC=e.target.value/100};
+const pad=$('guraj');let px=null,pt0=0,smjer=1;
+const gledaj=()=>{smjer=cam.matrixWorld.elements[2]<0?-1:1},stani=()=>{tr=2.2;if(uvod)uvod.hod=false;if(sam){sam=false;$('sam').setAttribute('aria-pressed',false)}};
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);gledaj();px=e.clientX;pt0=performance.now();v=0;stani()};
+pad.onpointermove=e=>{if(px===null)return;const n=performance.now(),d=smjer*(e.clientX-px)*.0011;v=v*.6+.4*d/Math.max(.004,(n-pt0)/1000);v=Math.max(-1.2,Math.min(1.2,v));px=e.clientX;pt0=n;put+=d};
+pad.onpointerup=pad.onpointercancel=()=>{if(performance.now()-pt0>90)v=0;px=null};
+pad.onkeydown=e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s){e.preventDefault();stani();gledaj();v=smjer*s*.35}};
+$('st').hidden=true;
+const v3=new T.Vector3,korak=dt=>{
+ if(uvod){uvod.t+=dt;const u=Math.min(1,uvod.t/5);exC=ex=1-u*u*(3-2*u);$('ras').value=ex*100;if(u===1){if(uvod.hod){sam=false;tr=.9;$('sam').setAttribute('aria-pressed',false)}uvod=null}}
+ if(sam)v+=(.2-v)*Math.min(1,dt*4);else if(px===null){v*=Math.exp(-dt*tr);if(Math.abs(v)<.01)v=0}
+ if(px===null&&v)put+=v*dt;
+ ig.pokret(put);ex+=(exC-ex)*Math.min(1,dt*7);const e=ig.rastavi(ex);
+ // pogled se odmakne koliko igračka naraste
+ if(e!==exP){const F=x=>1+.42*x;v3.copy(cam.position).sub(oc.target).multiplyScalar(F(e)/F(exP));oc.target.y+=.055*(e-exP);cam.position.copy(oc.target).add(v3);exP=e}
+ pt.offset.y=-(put/PD)%1;pad.style.setProperty('--p',(smjer*put*909%22)+'px');
+ oc.update();ren.render(sc,cam)};
+window.__t={korak,oc,T,cam,ig,ren,st:()=>[ex,v,sam,put],stop:()=>ren.setAnimationLoop(null),ex:x=>{uvod=null;sam=false;v=0;ex=exC=x},put:m=>{put=m}};
+let z=performance.now();ren.setAnimationLoop(()=>{const n=performance.now(),dt=Math.min(.05,(n-z)/1000);z=n;korak(dt)});
+}catch(e){console.error(e);$('st').hidden=false;$('st').textContent='Model se nije učitao. Osvježi stranicu ili otvori u drugom pregledniku.'}
+</script></body></html>

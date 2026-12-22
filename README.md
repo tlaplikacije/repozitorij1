@@ -14,4 +14,13 @@ AR verzija (mobitel s kamerom, Chrome): https://tlaplikacije.github.io/repozitor
 - `klepetaljka/klepetaljka-model.js` model ugrađen u aplikaciju
 - `klepetaljka/klepetaljka.glb` isti model za Blender, Quest i druge programe
 
+## Plesači (v1)
+
+Interaktivni 3D model tradicijske igračke iz Hrvatskog zagorja: par plesača na kolicima sa štapom. Guranjem se okreću kotači, a valjak i vodoravna ploča vrte plesače. Mehanizam i oblik likova su rekonstrukcija.
+
+Aplikacija: https://tlaplikacije.github.io/repozitorij1/plesaci/
+
+- `plesaci/index.html` aplikacija
+- `plesaci/plesaci-model.js` model i oslik
+
 © 2026 Toni Lončar · CC BY-NC
