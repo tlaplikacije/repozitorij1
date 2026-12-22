@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka v7</title>
+<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka v8</title>
 <meta name="claude:search" content="Interaktivni 3D model tradicijske drvene igračke iz Hrvatskog zagorja: ptica na kotačima sa štapom. Povlačenjem prsta igračka se gura, kotači se okreću, a žice dižu krila. Može se rastaviti na dijelove radi promatranja mehanizma. Golo drvo bez oslika i bez zvuka. Jednostavna svijetla siva pozadina.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -39,7 +39,7 @@ button[aria-pressed=true]{background:var(--plava);color:var(--bij)}
 <p>Tradicijska drvena igračka iz Hrvatskog zagorja, poznata i kao leptir na kotačima. Umijeće izrade tih igračaka upisano je na UNESCO-ov popis 2009. godine.</p>
 <p>Pokret prenosi mehanizam radilice i ojnice. Oba kotača su na jednoj ravnoj osovini. U svaki je kotač izvan središta zabijena brokva. Na nju se kvači žica s dvije omče, koja gura i vuče krilo. Krilo se njiše na kožnom zglobu. Jedan okret kotača, 17,6 cm puta, daje jedan zamah.</p>
 <p>Model je pojednostavljen da se vidi mehanizam: tijelo je jedan blok, a krila su daske s par ravnih rezova. Raspon krila slijedi pravu igračku. Promjer kotača, udaljenost brokve od središta, skobe na krilima te mjesto i nagib rupe za štap su pretpostavka.</p>
-<p>Verzija 7 · 22. 12. 2026.<br>TLaplikacije@gmail.com</p><button id="x">Zatvori</button></dialog>
+<p>Verzija 8 · 22. 12. 2026.<br>TLaplikacije@gmail.com</p><button id="x">Zatvori</button></dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 const $=i=>document.getElementById(i);
@@ -65,7 +65,8 @@ const mix=new T.AnimationMixer(toy);mix.clipAction(gl.animations.find(a=>a.name=
 const nk=38*Math.PI/180,RD=[['Trup',[0,.055,0]],['Koza',[0,.035,0]],['Cavlici',[0,.06,0]],['Stap',[0,.055+Math.sin(nk)*.07,-Math.cos(nk)*.07]],
 ...[1,-1].flatMap(s=>{const S=s>0?'_L':'_D';return[['Krilo'+S,[s*.05,.075,0]],['Krilo'+S+'_cavlici',[0,.022,0]],['Krilo'+S+'_skoba',[0,0,0],[0,-.012,0]],['Kotac'+S,[0,0,0],[s*.03,0,0]],['Ojnica'+S,[0,0,0],[s*.042,0,0],1],['Brokva'+S,[0,0,0],[s*.062,0,0]]]})
 ].map(([n,a,b=[0,0,0],z])=>({o:N(n),b:N(n).position.clone(),a:new T.Vector3(...a),c:new T.Vector3(...b),z}));
-let ex=0,exC=0,exP=0,put_m=0,v=0,sam=!mirno,dir=0,cilj=null;
+// uvod: hoda rastavljena, sastavi se za 5 s, uspori i stane
+let uvod=mirno?null:{t:0,hod:true},tr=2.2;let ex=mirno?0:1,exC=ex,exP=0,put_m=0,v=0,sam=!mirno,dir=0,cilj=null;
 function pogled(){const w=innerWidth,h=innerHeight,a=w/h,uz=a<1?Math.min(1.75,.62/a+.35):1;
  return{p:[-.42*uz,.36*uz,.42*uz],t:[0,.055+(a<1?0:.03),-.03]}}
 function idi(sad){const q=pogled();cilj={p:new T.Vector3(...q.p),t:new T.Vector3(...q.t)};if(sad){cam.position.copy(cilj.p);oc.target.copy(cilj.t);cilj=null}}
@@ -73,15 +74,16 @@ function vel(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspec
 addEventListener('resize',()=>{vel()});vel();idi(true);oc.addEventListener('start',()=>cilj=null);
 const pomak=d=>{put_m+=d};
 const tip=(id,f)=>$(id).onclick=()=>{const n=$(id).getAttribute('aria-pressed')!='true';$(id).setAttribute('aria-pressed',n);f(n)};
-$('sam').setAttribute('aria-pressed',sam);tip('sam',n=>sam=n);$('ras').oninput=e=>exC=e.target.value/100;
-const pad=$('guraj');let px=null,pt0=0,smjer=1;const gledaj=()=>{smjer=cam.matrixWorld.elements[2]<0?-1:1};const stani=()=>{if(sam){sam=false;$('sam').setAttribute('aria-pressed',false)}};
+$('sam').setAttribute('aria-pressed',sam);tip('sam',n=>{sam=n;tr=2.2;if(uvod)uvod.hod=false});$('ras').value=ex*100;$('ras').oninput=e=>{uvod=null;exC=e.target.value/100};
+const pad=$('guraj');let px=null,pt0=0,smjer=1;const gledaj=()=>{smjer=cam.matrixWorld.elements[2]<0?-1:1};const stani=()=>{tr=2.2;if(uvod)uvod.hod=false;if(sam){sam=false;$('sam').setAttribute('aria-pressed',false)}};
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);gledaj();px=e.clientX;pt0=performance.now();v=0;stani()};
 pad.onpointermove=e=>{if(px===null)return;const n=performance.now(),d=smjer*(e.clientX-px)*.0011;v=v*.6+.4*d/Math.max(.004,(n-pt0)/1000);v=Math.max(-2,Math.min(2,v));px=e.clientX;pt0=n;pomak(d)};
 pad.onpointerup=pad.onpointercancel=()=>{if(performance.now()-pt0>90)v=0;px=null};
 pad.onkeydown=e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s){e.preventDefault();stani();gledaj();v=smjer*s*.35}};
 $('st').hidden=true;
 const v3=new T.Vector3,qi=new T.Quaternion,korak=dt=>{
- if(sam)v+=(.24-v)*Math.min(1,dt*4);else if(px===null){v*=Math.exp(-dt*2.2);if(Math.abs(v)<.004)v=0}
+ if(uvod){uvod.t+=dt;const u=Math.min(1,uvod.t/5);exC=ex=1-u*u*(3-2*u);$('ras').value=ex*100;if(u===1){if(uvod.hod){sam=false;tr=.9;$('sam').setAttribute('aria-pressed',false)}uvod=null}}
+ if(sam)v+=(.24-v)*Math.min(1,dt*4);else if(px===null){v*=Math.exp(-dt*tr);if(Math.abs(v)<.012)v=0}
  if(px===null&&v)pomak(v*dt);
  mix.setTime(((put_m/O)%1+1)%1*.99999);
  ex+=(exC-ex)*Math.min(1,dt*7);{const a=Math.min(1,ex*2),b=Math.max(0,ex*2-1),s=a*a*(3-2*a);for(const r of RD){v3.copy(r.c).multiplyScalar(b);if(r.z)v3.applyQuaternion(qi.copy(r.o.parent.quaternion).invert());r.o.position.copy(r.b).addScaledVector(r.a,s).add(v3)}
@@ -89,7 +91,7 @@ const v3=new T.Vector3,qi=new T.Quaternion,korak=dt=>{
  pt.offset.y=-(put_m/PD)%1;pad.style.setProperty('--p',(smjer*put_m*909%22)+'px');
  if(cilj){const k=Math.min(1,dt*5);cam.position.lerp(cilj.p,k);oc.target.lerp(cilj.t,k);if(cam.position.distanceTo(cilj.p)<.002)cilj=null}
  oc.update();ren.render(sc,cam)};
-window.__t={korak,oc,T,cam,put,N,get:()=>put_m,set:m=>{put_m=m},stop:()=>ren.setAnimationLoop(null)};
+window.__t={korak,oc,T,cam,put,N,get:()=>put_m,st:()=>[ex,v,sam,$('ras').value],set:m=>{put_m=m},stop:()=>ren.setAnimationLoop(null)};
 let z=performance.now();ren.setAnimationLoop(()=>{const n=performance.now(),dt=Math.min(.05,(n-z)/1000);z=n;korak(dt)});
 }catch(e){console.error(e);$('st').textContent='Model se nije učitao. Osvježi stranicu ili otvori u drugom pregledniku.'}
 </script></body></html>
