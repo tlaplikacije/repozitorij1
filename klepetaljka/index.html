@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka v7</title>
+<meta name="claude:search" content="Interaktivni 3D model tradicijske drvene igračke iz Hrvatskog zagorja: ptica na kotačima sa štapom. Povlačenjem prsta igračka se gura, kotači se okreću, a žice dižu krila. Može se rastaviti na dijelove radi promatranja mehanizma. Golo drvo bez oslika i bez zvuka. Jednostavna svijetla siva pozadina.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--zuta:#e6e7e9;--tinta:#222427;--crv:#fff;--plava:#34383d;--bij:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--zuta);color:var(--tinta);font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:500 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:44px;border:1px solid #c6c9cd;border-radius:8px;padding:0 14px;background:var(--bij);color:var(--tinta);cursor:pointer}
+button[aria-pressed=true]{background:var(--plava);color:var(--bij)}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#st{position:fixed;left:16px;top:14px;font-size:14px;color:#55595f;margin:0;pointer-events:none}
+</style>
+<canvas id="c" aria-label="3D model klepetaljke. Povuci za okretanje pogleda."></canvas>
+<p id="st" role="status">Učitavam model…</p>
+<style>
+#dno{position:fixed;left:0;right:0;bottom:0;padding:0 16px 10px;display:grid;gap:10px;max-width:720px;margin:auto}
+#gumbi{display:flex;flex-wrap:wrap;gap:8px}#rl{flex:1 1 180px;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;background:#fff;border:1px solid #c6c9cd;border-radius:8px;font-weight:500;font-size:15px}#ras{flex:1;height:44px;margin:0;accent-color:#34383d;cursor:pointer}
+#guraj{height:60px;border:1px solid #c6c9cd;border-radius:8px;background:#fff;color:var(--tinta);display:grid;place-items:center;font-weight:500;font-size:16px;touch-action:none;cursor:ew-resize;position:relative;overflow:hidden}
+#guraj::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#8b9097 0 1px,transparent 1px 22px);background-size:22px 10px;background-position:var(--p,0px) 0}
+#pot{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:13px;justify-self:end;background:var(--zuta);border-radius:14px;padding-left:12px}
+#i{width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+#i span{width:26px;height:26px;border-radius:50%;background:var(--tinta);color:var(--zuta);display:grid;place-items:center;font-size:15px}
+#info{border:0;border-radius:12px;background:var(--bij);color:var(--tinta);max-width:min(440px,calc(100vw - 32px));padding:20px}
+#info::backdrop{background:#0008}#info h2{margin:0 0 8px;font-size:20px}#info p{margin:0 0 10px}
+</style>
+<div id="dno">
+<div id="gumbi"><button id="sam" aria-pressed="false">Hoda sama</button><label id="rl" for="ras">Rastavi<input id="ras" type="range" min="0" max="100" value="0"></label></div>
+<div id="guraj" role="slider" tabindex="0" aria-label="Guraj igračku" aria-valuenow="0">Povuci prema kljunu i guraj</div>
+<div id="pot"><span>© 2026 Toni Lončar · CC BY-NC</span><button id="i" aria-label="O aplikaciji"><span>i</span></button></div>
+</div>
+<dialog id="info"><h2>Klepetaljka</h2>
+<p>Tradicijska drvena igračka iz Hrvatskog zagorja, poznata i kao leptir na kotačima. Umijeće izrade tih igračaka upisano je na UNESCO-ov popis 2009. godine.</p>
+<p>Pokret prenosi mehanizam radilice i ojnice. Oba kotača su na jednoj ravnoj osovini. U svaki je kotač izvan središta zabijena brokva. Na nju se kvači žica s dvije omče, koja gura i vuče krilo. Krilo se njiše na kožnom zglobu. Jedan okret kotača, 17,6 cm puta, daje jedan zamah.</p>
+<p>Model je pojednostavljen da se vidi mehanizam: tijelo je jedan blok, a krila su daske s par ravnih rezova. Raspon krila slijedi pravu igračku. Promjer kotača, udaljenost brokve od središta, skobe na krilima te mjesto i nagib rupe za štap su pretpostavka.</p>
+<p>Verzija 7 · 22. 12. 2026.<br>TLaplikacije@gmail.com</p><button id="x">Zatvori</button></dialog>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const $=i=>document.getElementById(i);
+$('i').onclick=()=>$('info').showModal();$('x').onclick=()=>$('info').close();
+try{
+const T=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'),{RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+const mirno=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ren=new T.WebGLRenderer({canvas:$('c'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+const sc=new T.Scene;sc.background=new T.Color('#e6e7e9');
+const pm=new T.PMREMGenerator(ren);sc.environment=pm.fromScene(new RoomEnvironment,.04).texture;sc.environmentIntensity=.55;
+const sun=new T.DirectionalLight('#fff4dc',1.9);sun.position.set(-.35,.9,.35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-.5,right:.5,top:.6,bottom:-.6,near:.1,far:2});sun.shadow.bias=-.0005;sun.shadow.normalBias=.002;sun.shadow.radius=5;sc.add(sun);
+// pod: sjena i mreza koja pokazuje put
+const sj=new T.Mesh(new T.PlaneGeometry(4,4),new T.ShadowMaterial({color:'#000000',opacity:.24}));sj.rotation.x=-Math.PI/2;sj.receiveShadow=true;sc.add(sj);
+const pc=document.createElement('canvas');pc.width=pc.height=256;{const g=pc.getContext('2d');g.fillStyle='#b9bdc2';g.fillRect(0,0,256,3);g.fillRect(0,0,3,256)}
+const pt=new T.CanvasTexture(pc);pt.colorSpace=T.SRGBColorSpace;pt.wrapS=pt.wrapT=T.RepeatWrapping;pt.anisotropy=16;const PD=.05;pt.repeat.set(4/PD,4/PD);pt.offset.x=.5;
+const put=new T.Mesh(new T.PlaneGeometry(4,4),new T.MeshBasicMaterial({map:pt,transparent:true,toneMapped:false}));put.rotation.x=-Math.PI/2;put.position.y=-.0008;sc.add(put);sc.fog=new T.Fog('#e6e7e9',.7,1.7);
+const cam=new T.PerspectiveCamera(32,1,.02,10),oc=new OrbitControls(cam,ren.domElement);oc.enableDamping=true;oc.enablePan=false;oc.minDistance=.2;oc.maxDistance=2.4;oc.maxPolarAngle=1.62;
+const gl=await new GLTFLoader().parseAsync(Uint8Array.from(atob((await import('./klepetaljka-model.js')).default),c=>c.charCodeAt(0)).buffer,''),toy=gl.scene;toy.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material.fog=false;if(o.isSkinnedMesh)o.frustumCulled=false;if(o.material.map)o.material.map.anisotropy=8}});sc.add(toy);
+const N=n=>toy.getObjectByName(n),O=N('Klepetaljka').userData.opseg_kotaca_m||.17593;
+const mix=new T.AnimationMixer(toy);mix.clipAction(gl.animations.find(a=>a.name=='Klepet_u_mjestu')).play();
+// rastavljanje: [dio, pomak]
+// a: podize se gornji dio, donji sklop ostaje spojen; b: razdvaja se i on
+const nk=38*Math.PI/180,RD=[['Trup',[0,.055,0]],['Koza',[0,.035,0]],['Cavlici',[0,.06,0]],['Stap',[0,.055+Math.sin(nk)*.07,-Math.cos(nk)*.07]],
+...[1,-1].flatMap(s=>{const S=s>0?'_L':'_D';return[['Krilo'+S,[s*.05,.075,0]],['Krilo'+S+'_cavlici',[0,.022,0]],['Krilo'+S+'_skoba',[0,0,0],[0,-.012,0]],['Kotac'+S,[0,0,0],[s*.03,0,0]],['Ojnica'+S,[0,0,0],[s*.042,0,0],1],['Brokva'+S,[0,0,0],[s*.062,0,0]]]})
+].map(([n,a,b=[0,0,0],z])=>({o:N(n),b:N(n).position.clone(),a:new T.Vector3(...a),c:new T.Vector3(...b),z}));
+let ex=0,exC=0,exP=0,put_m=0,v=0,sam=!mirno,dir=0,cilj=null;
+function pogled(){const w=innerWidth,h=innerHeight,a=w/h,uz=a<1?Math.min(1.75,.62/a+.35):1;
+ return{p:[-.42*uz,.36*uz,.42*uz],t:[0,.055+(a<1?0:.03),-.03]}}
+function idi(sad){const q=pogled();cilj={p:new T.Vector3(...q.p),t:new T.Vector3(...q.t)};if(sad){cam.position.copy(cilj.p);oc.target.copy(cilj.t);cilj=null}}
+function vel(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,w<700?-w*.02:-w*.1,w<700?h*.05:h*.06,w,h);cam.updateProjectionMatrix()}
+addEventListener('resize',()=>{vel()});vel();idi(true);oc.addEventListener('start',()=>cilj=null);
+const pomak=d=>{put_m+=d};
+const tip=(id,f)=>$(id).onclick=()=>{const n=$(id).getAttribute('aria-pressed')!='true';$(id).setAttribute('aria-pressed',n);f(n)};
+$('sam').setAttribute('aria-pressed',sam);tip('sam',n=>sam=n);$('ras').oninput=e=>exC=e.target.value/100;
+const pad=$('guraj');let px=null,pt0=0,smjer=1;const gledaj=()=>{smjer=cam.matrixWorld.elements[2]<0?-1:1};const stani=()=>{if(sam){sam=false;$('sam').setAttribute('aria-pressed',false)}};
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);gledaj();px=e.clientX;pt0=performance.now();v=0;stani()};
+pad.onpointermove=e=>{if(px===null)return;const n=performance.now(),d=smjer*(e.clientX-px)*.0011;v=v*.6+.4*d/Math.max(.004,(n-pt0)/1000);v=Math.max(-2,Math.min(2,v));px=e.clientX;pt0=n;pomak(d)};
+pad.onpointerup=pad.onpointercancel=()=>{if(performance.now()-pt0>90)v=0;px=null};
+pad.onkeydown=e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s){e.preventDefault();stani();gledaj();v=smjer*s*.35}};
+$('st').hidden=true;
+const v3=new T.Vector3,qi=new T.Quaternion,korak=dt=>{
+ if(sam)v+=(.24-v)*Math.min(1,dt*4);else if(px===null){v*=Math.exp(-dt*2.2);if(Math.abs(v)<.004)v=0}
+ if(px===null&&v)pomak(v*dt);
+ mix.setTime(((put_m/O)%1+1)%1*.99999);
+ ex+=(exC-ex)*Math.min(1,dt*7);{const a=Math.min(1,ex*2),b=Math.max(0,ex*2-1),s=a*a*(3-2*a);for(const r of RD){v3.copy(r.c).multiplyScalar(b);if(r.z)v3.applyQuaternion(qi.copy(r.o.parent.quaternion).invert());r.o.position.copy(r.b).addScaledVector(r.a,s).add(v3)}
+ const e=s+.3*b,F=x=>1+.17*x,dy=.03*(e-exP),k=F(e)/F(exP);if(e!==exP){v3.copy(cam.position).sub(oc.target).multiplyScalar(k);oc.target.y+=dy;cam.position.copy(oc.target).add(v3);exP=e}}
+ pt.offset.y=-(put_m/PD)%1;pad.style.setProperty('--p',(smjer*put_m*909%22)+'px');
+ if(cilj){const k=Math.min(1,dt*5);cam.position.lerp(cilj.p,k);oc.target.lerp(cilj.t,k);if(cam.position.distanceTo(cilj.p)<.002)cilj=null}
+ oc.update();ren.render(sc,cam)};
+window.__t={korak,oc,T,cam,put,N,get:()=>put_m,set:m=>{put_m=m},stop:()=>ren.setAnimationLoop(null)};
+let z=performance.now();ren.setAnimationLoop(()=>{const n=performance.now(),dt=Math.min(.05,(n-z)/1000);z=n;korak(dt)});
+}catch(e){console.error(e);$('st').textContent='Model se nije učitao. Osvježi stranicu ili otvori u drugom pregledniku.'}
+</script></body></html>
