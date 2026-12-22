@@ -1,8 +1,8 @@
 # Repozitorij 1
 
-## Klepetaljka (v11)
+## Klepetaljka (v13)
 
-Interaktivni 3D model mehanizma tradicijske igračke iz Hrvatskog zagorja. Guranjem se okreću kotači, brokve pomiču žice, a žice dižu krila. Klizač „Rastavi“ razdvaja igračku na dijelove, a gumb „Boje“ pali oslik.
+Interaktivni 3D model mehanizma tradicijske igračke iz Hrvatskog zagorja. Guranjem se okreću kotači, brokve pomiču žice, a žice dižu krila. Klizač „Rastavi“ razdvaja igračku na dijelove, a gumb „Boje“ mijenja golo drvo, crvenu i plavu.
 
 Aplikacija: https://tlaplikacije.github.io/repozitorij1/klepetaljka/
 
@@ -10,7 +10,7 @@ AR verzija (mobitel s kamerom, Chrome): https://tlaplikacije.github.io/repozitor
 
 - `klepetaljka/index.html` aplikacija
 - `klepetaljka/ar.html` AR verzija
-- `klepetaljka/klepetaljka-oslik.js` oslik
+- `klepetaljka/klepetaljka-boje.js` crveni i plavi oslik
 - `klepetaljka/klepetaljka-model.js` model ugrađen u aplikaciju
 - `klepetaljka/klepetaljka.glb` isti model za Blender, Quest i druge programe
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka v11</title>
-<meta name="claude:search" content="Interaktivni 3D model tradicijske drvene igračke iz Hrvatskog zagorja: ptica na kotačima sa štapom. Povlačenjem prsta igračka se gura, kotači se okreću, a žice dižu krila. Može se rastaviti na dijelove radi promatranja mehanizma. Gumb Boje pali i gasi šareni oslik na drvu. Jednostavna svijetla siva pozadina.">
+<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka v13</title>
+<meta name="claude:search" content="Interaktivni 3D model tradicijske drvene igračke iz Hrvatskog zagorja: ptica na kotačima sa štapom. Povlačenjem prsta igračka se gura, kotači se okreću, a žice dižu krila. Može se rastaviti na dijelove radi promatranja mehanizma. Gumb Boje mijenja golo drvo, crveni i plavi oslik. Jednostavna svijetla siva pozadina.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--zuta:#e6e7e9;--tinta:#222427;--crv:#fff;--plava:#34383d;--bij:#fff}
@@ -23,7 +23,7 @@ button[aria-pressed=true]{background:var(--plava);color:var(--bij)}
 <p id="st" role="status">Učitavam model…</p>
 <style>
 #dno{position:fixed;left:0;right:0;bottom:0;padding:0 16px 10px;display:grid;gap:10px;max-width:720px;margin:auto}
-#gumbi{display:flex;flex-wrap:wrap;gap:8px}#rl{flex:1 1 150px;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;background:#fff;border:1px solid #c6c9cd;border-radius:8px;font-weight:500;font-size:15px}#ras{flex:1;height:44px;margin:0;accent-color:#34383d;cursor:pointer}
+#gumbi{display:flex;flex-wrap:wrap;gap:8px}#rl{flex:1 1 118px;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;background:#fff;border:1px solid #c6c9cd;border-radius:8px;font-weight:500;font-size:15px}#ras{flex:1;height:44px;margin:0;accent-color:#34383d;cursor:pointer}
 #guraj{height:60px;border:1px solid #c6c9cd;border-radius:8px;background:#fff;color:var(--tinta);display:grid;place-items:center;font-weight:500;font-size:16px;touch-action:none;cursor:ew-resize;position:relative;overflow:hidden}
 #guraj::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#8b9097 0 1px,transparent 1px 22px);background-size:22px 10px;background-position:var(--p,0px) 0}
 #pot{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:13px;justify-self:end;background:var(--zuta);border-radius:14px;padding-left:12px}
@@ -31,10 +31,10 @@ button[aria-pressed=true]{background:var(--plava);color:var(--bij)}
 #i span{width:26px;height:26px;border-radius:50%;background:var(--tinta);color:var(--zuta);display:grid;place-items:center;font-size:15px}
 #info{border:0;border-radius:12px;background:var(--bij);color:var(--tinta);max-width:min(440px,calc(100vw - 32px));padding:20px}
 #info::backdrop{background:#0008}#info h2{margin:0 0 8px;font-size:20px}#info p{margin:0 0 10px}
-@media(max-width:480px){#gumbi{gap:6px}#gumbi button{padding:0 11px}#rl{padding:0 10px;gap:8px}}
+@media(max-width:480px){#gumbi{gap:6px}#gumbi #sam,#gumbi #boje{flex:1 1 0}#gumbi #rl{flex:1 1 100%}#gumbi button{padding:0 11px}#rl{padding:0 10px;gap:8px}}
 </style>
 <div id="dno">
-<div id="gumbi"><button id="sam" aria-pressed="false">Hoda sama</button><button id="boje" aria-pressed="false">Boje</button><label id="rl" for="ras">Rastavi<input id="ras" type="range" min="0" max="100" value="0"></label></div>
+<div id="gumbi"><button id="sam" aria-pressed="false">Hoda sama</button><button id="boje">Boje: drvo</button><label id="rl" for="ras">Rastavi<input id="ras" type="range" min="0" max="100" value="0"></label></div>
 <div id="guraj" role="slider" tabindex="0" aria-label="Guraj igračku" aria-valuenow="0">Povuci prema kljunu i guraj</div>
 <div id="pot"><span>© 2026 Toni Lončar · CC BY-NC</span><button id="i" aria-label="O aplikaciji"><span>i</span></button></div>
 </div>
@@ -43,7 +43,7 @@ button[aria-pressed=true]{background:var(--plava);color:var(--bij)}
 <p>Pokret prenosi mehanizam radilice i ojnice. Oba kotača su na jednoj ravnoj osovini. U svaki je kotač izvan središta zabijena brokva. Na nju se kvači žica s dvije omče, koja gura i vuče krilo. Krilo se njiše na kožnom zglobu. Jedan okret kotača, 17,6 cm puta, daje jedan zamah.</p>
 <p>Štap ulazi u donji blok, ispod repa, pa se cijela ptica pri guranju nagne kljunom prema podu. Kroz isti blok prolazi i osovina.</p>
 <p>Oblik tijela i krila te raspon slijede fotografije prave igračke. Promjer kotača, udaljenost brokve od središta, oblik donjeg bloka i skobe na krilima su pretpostavka. Oslik je nov, u duhu zagorskih motiva.</p>
-<p>Verzija 11 · 22. 12. 2026.<br>TLaplikacije@gmail.com</p><button id="x">Zatvori</button></dialog>
+<p>Verzija 13 · 22. 12. 2026.<br>TLaplikacije@gmail.com</p><button id="x">Zatvori</button></dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 const $=i=>document.getElementById(i);
@@ -77,13 +77,8 @@ function vel(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspec
 addEventListener('resize',()=>{vel()});vel();idi(true);oc.addEventListener('start',()=>cilj=null);
 const pomak=d=>{put_m+=d};
 const tip=(id,f)=>$(id).onclick=()=>{const n=$(id).getAttribute('aria-pressed')!='true';$(id).setAttribute('aria-pressed',n);f(n)};
-$('sam').setAttribute('aria-pressed',sam);tip('boje',boje);tip('sam',n=>{sam=n;tr=2.2;if(uvod)uvod.hod=false});// oslik: ucitava se tek kad zatreba
-let osl=null,zelim=false;const oboji=()=>{for(const[o,d,m]of osl)o.material=zelim?m:d};
-async function boje(n){zelim=n;if(!osl){const src=(await import('./klepetaljka-oslik.js')).default,tx={};
- for(const k in src){const i=new Image;i.src=src[k];await i.decode();const t=tx[k]=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;t.anisotropy=8;t.needsUpdate=true}
- const M=o=>new T.MeshStandardMaterial({roughness:.5,fog:false,...o}),mt=M({map:tx.trup}),mk=M({map:tx.krilo}),mw=M({map:tx.kotac}),z=M({color:'#f2bd17'}),c=M({color:'#a5141f'});if(osl)return oboji();osl=[];
- toy.traverse(o=>{if(!o.isMesh)return;const m=o.name=='Tijelo_gore'?mt:/^Krilo_._gore/.test(o.name)?mk:/_lice$/.test(o.name)?mw:/_rub$/.test(o.name)?z:o.name=='Donji_blok'?c:null;if(m)osl.push([o,o.material,m])})}
- oboji()}
+$('sam').setAttribute('aria-pressed',sam);tip('sam',n=>{sam=n;tr=2.2;if(uvod)uvod.hod=false});// oslik: učitava se tek kad zatreba; gumb ide redom drvo, crvena, plava
+const RB=['drvo','crvena','plava'];let koja=0,stavi=null;$('boje').onclick=async()=>{koja=(koja+1)%3;$('boje').textContent='Boje: '+RB[koja];stavi??=import('./klepetaljka-boje.js').then(m=>m.pripremi(T,toy));(await stavi)(RB[koja])};
 $('ras').value=ex*100;$('ras').oninput=e=>{uvod=null;exC=e.target.value/100};
 const pad=$('guraj');let px=null,pt0=0,smjer=1;const gledaj=()=>{smjer=cam.matrixWorld.elements[2]<0?-1:1};const stani=()=>{tr=2.2;if(uvod)uvod.hod=false;if(sam){sam=false;$('sam').setAttribute('aria-pressed',false)}};
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);gledaj();px=e.clientX;pt0=performance.now();v=0;stani()};
