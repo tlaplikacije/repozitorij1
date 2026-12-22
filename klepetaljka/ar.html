@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka AR v1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#e6e7e9;color:#222427;font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,.g{font:500 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:46px;border:1px solid #c6c9cd;border-radius:8px;padding:0 14px;background:#fff;color:#222427;cursor:pointer}
+button[aria-pressed=true]{background:#34383d;color:#fff}button:disabled{opacity:.5}:focus-visible{outline:3px solid #222427;outline-offset:2px}[hidden]{display:none!important}
+#uvod{min-height:100%;max-width:460px;margin:auto;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+h1{margin:0;font-size:26px;font-weight:600;line-height:1.2}p{margin:0}ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.tr{background:#fff;border:1px solid #c6c9cd;border-radius:8px;padding:12px 14px}.tr ul{margin:4px 0 6px;padding-left:20px}b{font-weight:600}#kreni{background:#34383d;color:#fff;min-height:56px;font-size:17px}#pot{font-size:13px;color:#55595f}a{color:inherit}
+canvas{position:fixed;inset:0}
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
+#hud:not(.on){display:none}#por{align-self:center;background:#fffffff0;border-radius:8px;padding:10px 14px;text-align:center;max-width:340px}
+#dno{display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap;margin-top:auto}#dno button{flex:1 1 0}#dno .g{flex:1 1 100%;display:flex;align-items:center;gap:12px}#vel{flex:1;height:44px;margin:0;accent-color:#34383d}
+</style></head><body>
+<main id="uvod"><h1>Klepetaljka u prostoru</h1>
+<p>Igračka se pojavi na podu ispred tebe. Hodaš naprijed, guraš je, a ona maše krilima i klepeće.</p>
+<div class="tr"><b>Potrebno je:</b><ul><li>Android mobitel</li><li>preglednik Chrome</li><li>Google Play Services for AR (besplatno u Trgovini Play, na mnogim mobitelima već je instaliran)</li></ul>Na iPhoneu ne radi.</div>
+<ol><li>Pritisni gumb i dopusti kameru.</li><li>Usmjeri mobitel prema podu i polako ga pomiči lijevo i desno.</li><li>Kad se igračka pojavi, hodaj. Kad staneš, stane i ona.</li></ol>
+<button id="kreni" disabled>Učitavam model…</button>
+<p id="st" role="status" hidden></p>
+<p>Pazi kud hodaš, gledaj i ispred sebe.</p>
+<p><a href="./">Natrag na 3D model</a></p>
+<p id="pot">© 2026 Toni Lončar · CC BY-NC<br>Verzija 1 · 22. 12. 2026. · TLaplikacije@gmail.com</p></main>
+<div id="hud"><div id="por" role="status" hidden></div><div id="dno"><label class="g" for="vel">Veličina<input id="vel" type="range" min="1" max="4" step="0.1" value="2"></label><button id="boje" aria-pressed="true">Boje</button><button id="zvuk" aria-pressed="true">Zvuk</button><button id="van">Izlaz</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const $=i=>document.getElementById(i),reci=t=>{$('por').hidden=!t;$('por').textContent=t||''},stat=t=>{$('st').hidden=false;$('st').textContent=t};
+try{
+const T=await import('three'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'),{RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+const ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);ren.xr.enabled=true;ren.xr.setReferenceSpaceType('local');ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.domElement.hidden=true;document.body.prepend(ren.domElement);
+const sc=new T.Scene,cam=new T.PerspectiveCamera(60,innerWidth/innerHeight,.05,30);sc.environment=new T.PMREMGenerator(ren).fromScene(new RoomEnvironment,.04).texture;sc.environmentIntensity=.6;
+// skup: položaj na podu, smjer hoda i veličina; igračka u njemu gleda prema +Z
+const skup=new T.Group;skup.visible=false;sc.add(skup);
+const sun=new T.DirectionalLight('#fff4e0',1.9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.001;sun.shadow.radius=5;sc.add(sun,sun.target);
+const sj=new T.Mesh(new T.PlaneGeometry(1.6,1.6),new T.ShadowMaterial({opacity:.32}));sj.rotation.x=-Math.PI/2;sj.receiveShadow=true;skup.add(sj);
+const gl=await new GLTFLoader().parseAsync(Uint8Array.from(atob((await import('./klepetaljka-model.js')).default),c=>c.charCodeAt(0)).buffer,''),toy=gl.scene;skup.add(toy);
+toy.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false}});
+const N=n=>toy.getObjectByName(n),O=N('Klepetaljka').userData.opseg_kotaca_m,mix=new T.AnimationMixer(toy);mix.clipAction(gl.animations.find(a=>a.name=='Klepet_u_mjestu')).play();
+// oslik
+const osl=[];{const src=(await import('./klepetaljka-oslik.js')).default,tx={};for(const k in src){const i=new Image;i.src=src[k];await i.decode();const t=tx[k]=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;t.anisotropy=8;t.needsUpdate=true}
+ const M=o=>new T.MeshStandardMaterial({roughness:.5,...o}),mt=M({map:tx.trup}),mk=M({map:tx.krilo}),mw=M({map:tx.kotac}),z=M({color:'#f2bd17'}),c=M({color:'#a5141f'});
+ toy.traverse(o=>{if(!o.isMesh)return;const m=o.name=='Tijelo_gore'?mt:/^Krilo_._gore/.test(o.name)?mk:/_lice$/.test(o.name)?mw:/_rub$/.test(o.name)?z:o.name=='Donji_blok'?c:null;if(m)osl.push([o,o.material,m])})}
+const oboji=n=>{for(const[o,d,m]of osl)o.material=n?m:d};oboji(true);
+// zvuk
+let ac,buf,zv=true;function audio(){try{ac??=new(window.AudioContext||webkitAudioContext);ac.resume();if(!buf){const S=ac.sampleRate;buf=ac.createBuffer(1,S*.09,S);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++){const t=i/S;d[i]=(Math.random()*2-1)*Math.exp(-t*420)*.8+Math.sin(t*6.283*930)*Math.exp(-t*95)*.5+Math.sin(t*6.283*1610)*Math.exp(-t*140)*.3+Math.sin(t*6.283*410)*Math.exp(-t*70)*.3}}}catch{}}
+let klapova=0;function klap(j,r){klapova++;if(!zv||!ac||ac.state!='running')return;for(const[k,dt]of[[1,0],[.7,.014]]){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.playbackRate.value=r*(.95+Math.random()*.1)*(k<1?1.12:1);g.gain.value=j*k;s.connect(g).connect(ac.destination);s.start(ac.currentTime+dt)}}
+// POGON: položaj mobitela i visina poda daju položaj, smjer i okretanje kotača
+let S=2,pod=null,D=1.25,put=0,puk=0,brz=0,ima=false;const P=new T.Vector3,H=new T.Vector3,sm=new T.Vector3(0,0,-1),a=new T.Vector3,b=new T.Vector3,pr=new T.Vector3;
+function naprijed(q,v){a.set(0,0,-1).applyQuaternion(q);b.set(0,1,0).applyQuaternion(q);const w=Math.max(0,-a.y);v.set(a.x+b.x*w,0,a.z+b.z*w);return v.lengthSq()>1e-6?v.normalize():v.copy(sm)}
+function korak(kp,kq,dt){if(pod===null)return;
+ naprijed(kq,pr);if(!ima){D=Math.min(1.5,Math.max(.7,(kp.y-pod)*.95));H.copy(kp);sm.copy(pr);put=puk=brz=0}
+ H.lerp(kp,1-Math.exp(-dt*14));sm.lerp(pr,1-Math.exp(-dt*6)).normalize();
+ const x=H.x+sm.x*D,z=H.z+sm.z*D;
+ if(ima){const d=(x-P.x)*sm.x+(z-P.z)*sm.z;put+=d;brz+=(Math.abs(d)/Math.max(dt,.004)-brz)*Math.min(1,dt*10)}P.set(x,pod,z);ima=true;
+ // zračnost od 4 mm: podrhtavanje mirne ruke ne okreće kotače
+ const e=put-puk;if(Math.abs(e)>.004){const n=put-Math.sign(e)*.004,C=O*S,p0=puk/C,p1=n/C,j=Math.min(.9,.3+brz*.6);if(Math.floor(p0)!=Math.floor(p1))klap(j,1);if(Math.floor(p0+.5)!=Math.floor(p1+.5))klap(j*.45,1.3);puk=n}
+ mix.setTime(((puk/(O*S))%1+1)%1*.99999);
+ skup.visible=true;skup.position.copy(P);skup.rotation.y=Math.atan2(sm.x,sm.z);skup.scale.setScalar(S);
+ N('Stap_drvo').scale.y=Math.max(1,D/Math.cos(Math.PI/6)/S/.566);
+ sun.position.set(P.x-.35*S,pod+.9*S,P.z+.3*S);sun.target.position.copy(P);const c=sun.shadow.camera,r=.42*S;if(c.right!==r){c.left=c.bottom=-r;c.right=c.top=r;c.near=.1*S;c.far=2*S;c.updateProjectionMatrix()}}
+// POD: traži vodoravnu plohu ispod mobitela
+let izv=null,uz=[],t0=0;const nn=new T.Vector3,q1=new T.Quaternion;
+function traziPod(fr,rs,kp,t){if(izv){for(const h of fr.getHitTestResults(izv)){const p=h.getPose(rs);if(!p)continue;const o=p.transform.orientation,y=p.transform.position.y;nn.set(0,1,0).applyQuaternion(q1.set(o.x,o.y,o.z,o.w));const v=kp.y-y;if(nn.y<.92||v<.35||v>2.4)continue;
+   if(pod===null){uz.push(y);if(uz.length>=12){const s=[...uz].sort((m,n)=>m-n);if(s[9]-s[2]<.05)pod=s[6];uz=[]}}
+   else if(y<pod-.08){uz.push(y);if(uz.length>=20){pod=uz.sort((m,n)=>m-n)[10];uz=[]}}
+   else if(Math.abs(y-pod)<.05){pod+=(y-pod)*.03;uz=[]}break}}
+ if(pod===null&&t-t0>(izv?12000:2500))pod=kp.y-1.3}
+let ses=null,zad=0,javi=0;const kp=new T.Vector3,kq=new T.Quaternion;
+function slika(t,fr){const dt=Math.min(.1,Math.max(.001,(t-zad)/1000));zad=t;if(fr){const rs=ren.xr.getReferenceSpace(),v=rs&&fr.getViewerPose(rs);if(v&&!v.emulatedPosition){const p=v.transform.position,o=v.transform.orientation;kp.set(p.x,p.y,p.z);kq.set(o.x,o.y,o.z,o.w);const bez=pod===null;t0||=t;traziPod(fr,rs,kp,t);if(bez&&pod!==null){reci('Hodaj naprijed i guraj');javi=t}korak(kp,kq,dt);if(javi&&t-javi>4500){reci('');javi=0}}}ren.render(sc,cam)}
+async function kreni(){audio();$('kreni').disabled=true;try{
+ ses=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local'],optionalFeatures:['hit-test','dom-overlay'],domOverlay:{root:$('hud')}});
+ pod=null;uz=[];t0=0;ima=false;izv=null;skup.visible=false;$('hud').classList.add('on');$('uvod').hidden=true;ren.domElement.hidden=false;reci('Usmjeri mobitel prema podu i polako ga pomiči');
+ ses.addEventListener('end',()=>{ren.setAnimationLoop(null);$('hud').classList.remove('on');$('uvod').hidden=false;ren.domElement.hidden=true;$('kreni').disabled=false;ses=izv=null});
+ await ren.xr.setSession(ses);ren.setAnimationLoop(slika);
+ try{const vs=await ses.requestReferenceSpace('viewer');izv=await ses.requestHitTestSource({space:vs})}catch(e){izv=null}
+}catch(e){console.warn(e);$('kreni').disabled=false;stat(e.name=='NotAllowedError'?'Kamera nije dopuštena. Pritisni gumb ponovno i dopusti je.':'AR se nije mogao pokrenuti. Provjeri je li na mobitelu instaliran Google Play Services for AR.')}}
+$('kreni').onclick=kreni;$('van').onclick=()=>ses?.end();
+const tip=(id,f)=>$(id).onclick=()=>{const n=$(id).getAttribute('aria-pressed')!='true';$(id).setAttribute('aria-pressed',n);f(n)};tip('boje',oboji);tip('zvuk',n=>zv=n);
+$('vel').oninput=e=>{const n=+e.target.value;put*=n/S;puk*=n/S;S=n};$('hud').addEventListener('beforexrselect',e=>e.preventDefault());
+window.__a={T,ren,sc,cam,korak,skup,setPod:y=>{pod=y;ima=false},st:()=>({pod,put:+put.toFixed(3),okret:+(puk/(O*S)).toFixed(2),D:+D.toFixed(2),klapova})};
+const ok=navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar').catch(()=>false);
+$('kreni').textContent='Pokreni AR';if(ok)$('kreni').disabled=false;else stat('Ovaj uređaj ili preglednik ne podržava AR na webu. Provjeri popis iznad.');
+}catch(e){console.error(e);$('kreni').textContent='Model se nije učitao';stat('Osvježi stranicu i provjeri vezu.')}
+</script></body></html>

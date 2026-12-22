@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka v8</title>
-<meta name="claude:search" content="Interaktivni 3D model tradicijske drvene igračke iz Hrvatskog zagorja: ptica na kotačima sa štapom. Povlačenjem prsta igračka se gura, kotači se okreću, a žice dižu krila. Može se rastaviti na dijelove radi promatranja mehanizma. Golo drvo bez oslika i bez zvuka. Jednostavna svijetla siva pozadina.">
+<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka v11</title>
+<meta name="claude:search" content="Interaktivni 3D model tradicijske drvene igračke iz Hrvatskog zagorja: ptica na kotačima sa štapom. Povlačenjem prsta igračka se gura, kotači se okreću, a žice dižu krila. Može se rastaviti na dijelove radi promatranja mehanizma. Gumb Boje pali i gasi šareni oslik na drvu. Jednostavna svijetla siva pozadina.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--zuta:#e6e7e9;--tinta:#222427;--crv:#fff;--plava:#34383d;--bij:#fff}
@@ -17,11 +17,13 @@ button[aria-pressed=true]{background:var(--plava);color:var(--bij)}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #st{position:fixed;left:16px;top:14px;font-size:14px;color:#55595f;margin:0;pointer-events:none}
 </style>
+<style>#ar{position:fixed;z-index:2;top:14px;right:16px;display:flex;align-items:center;min-height:46px;padding:0 18px;border-radius:8px;background:#34383d;color:#fff;font-weight:500;font-size:16px;text-decoration:none}</style>
+<a id="ar" href="https://tlaplikacije.github.io/repozitorij1/klepetaljka/ar.html">AR verzija</a>
 <canvas id="c" aria-label="3D model klepetaljke. Povuci za okretanje pogleda."></canvas>
 <p id="st" role="status">Učitavam model…</p>
 <style>
 #dno{position:fixed;left:0;right:0;bottom:0;padding:0 16px 10px;display:grid;gap:10px;max-width:720px;margin:auto}
-#gumbi{display:flex;flex-wrap:wrap;gap:8px}#rl{flex:1 1 180px;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;background:#fff;border:1px solid #c6c9cd;border-radius:8px;font-weight:500;font-size:15px}#ras{flex:1;height:44px;margin:0;accent-color:#34383d;cursor:pointer}
+#gumbi{display:flex;flex-wrap:wrap;gap:8px}#rl{flex:1 1 150px;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;background:#fff;border:1px solid #c6c9cd;border-radius:8px;font-weight:500;font-size:15px}#ras{flex:1;height:44px;margin:0;accent-color:#34383d;cursor:pointer}
 #guraj{height:60px;border:1px solid #c6c9cd;border-radius:8px;background:#fff;color:var(--tinta);display:grid;place-items:center;font-weight:500;font-size:16px;touch-action:none;cursor:ew-resize;position:relative;overflow:hidden}
 #guraj::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#8b9097 0 1px,transparent 1px 22px);background-size:22px 10px;background-position:var(--p,0px) 0}
 #pot{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:13px;justify-self:end;background:var(--zuta);border-radius:14px;padding-left:12px}
@@ -29,17 +31,19 @@ button[aria-pressed=true]{background:var(--plava);color:var(--bij)}
 #i span{width:26px;height:26px;border-radius:50%;background:var(--tinta);color:var(--zuta);display:grid;place-items:center;font-size:15px}
 #info{border:0;border-radius:12px;background:var(--bij);color:var(--tinta);max-width:min(440px,calc(100vw - 32px));padding:20px}
 #info::backdrop{background:#0008}#info h2{margin:0 0 8px;font-size:20px}#info p{margin:0 0 10px}
+@media(max-width:480px){#gumbi{gap:6px}#gumbi button{padding:0 11px}#rl{padding:0 10px;gap:8px}}
 </style>
 <div id="dno">
-<div id="gumbi"><button id="sam" aria-pressed="false">Hoda sama</button><label id="rl" for="ras">Rastavi<input id="ras" type="range" min="0" max="100" value="0"></label></div>
+<div id="gumbi"><button id="sam" aria-pressed="false">Hoda sama</button><button id="boje" aria-pressed="false">Boje</button><label id="rl" for="ras">Rastavi<input id="ras" type="range" min="0" max="100" value="0"></label></div>
 <div id="guraj" role="slider" tabindex="0" aria-label="Guraj igračku" aria-valuenow="0">Povuci prema kljunu i guraj</div>
 <div id="pot"><span>© 2026 Toni Lončar · CC BY-NC</span><button id="i" aria-label="O aplikaciji"><span>i</span></button></div>
 </div>
 <dialog id="info"><h2>Klepetaljka</h2>
 <p>Tradicijska drvena igračka iz Hrvatskog zagorja, poznata i kao leptir na kotačima. Umijeće izrade tih igračaka upisano je na UNESCO-ov popis 2009. godine.</p>
 <p>Pokret prenosi mehanizam radilice i ojnice. Oba kotača su na jednoj ravnoj osovini. U svaki je kotač izvan središta zabijena brokva. Na nju se kvači žica s dvije omče, koja gura i vuče krilo. Krilo se njiše na kožnom zglobu. Jedan okret kotača, 17,6 cm puta, daje jedan zamah.</p>
-<p>Model je pojednostavljen da se vidi mehanizam: tijelo je jedan blok, a krila su daske s par ravnih rezova. Raspon krila slijedi pravu igračku. Promjer kotača, udaljenost brokve od središta, skobe na krilima te mjesto i nagib rupe za štap su pretpostavka.</p>
-<p>Verzija 8 · 22. 12. 2026.<br>TLaplikacije@gmail.com</p><button id="x">Zatvori</button></dialog>
+<p>Štap ulazi u donji blok, ispod repa, pa se cijela ptica pri guranju nagne kljunom prema podu. Kroz isti blok prolazi i osovina.</p>
+<p>Oblik tijela i krila te raspon slijede fotografije prave igračke. Promjer kotača, udaljenost brokve od središta, oblik donjeg bloka i skobe na krilima su pretpostavka. Oslik je nov, u duhu zagorskih motiva.</p>
+<p>Verzija 11 · 22. 12. 2026.<br>TLaplikacije@gmail.com</p><button id="x">Zatvori</button></dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 const $=i=>document.getElementById(i);
@@ -62,8 +66,7 @@ const N=n=>toy.getObjectByName(n),O=N('Klepetaljka').userData.opseg_kotaca_m||.1
 const mix=new T.AnimationMixer(toy);mix.clipAction(gl.animations.find(a=>a.name=='Klepet_u_mjestu')).play();
 // rastavljanje: [dio, pomak]
 // a: podize se gornji dio, donji sklop ostaje spojen; b: razdvaja se i on
-const nk=38*Math.PI/180,RD=[['Trup',[0,.055,0]],['Koza',[0,.035,0]],['Cavlici',[0,.06,0]],['Stap',[0,.055+Math.sin(nk)*.07,-Math.cos(nk)*.07]],
-...[1,-1].flatMap(s=>{const S=s>0?'_L':'_D';return[['Krilo'+S,[s*.05,.075,0]],['Krilo'+S+'_cavlici',[0,.022,0]],['Krilo'+S+'_skoba',[0,0,0],[0,-.012,0]],['Kotac'+S,[0,0,0],[s*.03,0,0]],['Ojnica'+S,[0,0,0],[s*.042,0,0],1],['Brokva'+S,[0,0,0],[s*.062,0,0]]]})
+const RD=[['Trup',[0,.06,0]],['Donji_blok',[0,0,0],[0,.026,0]],['Koza',[0,.04,0]],['Cavlici',[0,.066,0]],['Stap',[0,0,-.1]],...[1,-1].flatMap(s=>{const S=s>0?'_L':'_D';return[['Krilo'+S,[s*.055,.105,0]],['Krilo'+S+'_cavlici',[0,.022,0]],['Krilo'+S+'_skoba',[0,0,0],[0,-.012,0]],['Kotac'+S,[0,0,0],[s*.03,0,0]],['Ojnica'+S,[0,0,0],[s*.042,0,0],1],['Brokva'+S,[0,0,0],[s*.062,0,0]]]})
 ].map(([n,a,b=[0,0,0],z])=>({o:N(n),b:N(n).position.clone(),a:new T.Vector3(...a),c:new T.Vector3(...b),z}));
 // uvod: hoda rastavljena, sastavi se za 5 s, uspori i stane
 let uvod=mirno?null:{t:0,hod:true},tr=2.2;let ex=mirno?0:1,exC=ex,exP=0,put_m=0,v=0,sam=!mirno,dir=0,cilj=null;
@@ -74,7 +77,14 @@ function vel(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspec
 addEventListener('resize',()=>{vel()});vel();idi(true);oc.addEventListener('start',()=>cilj=null);
 const pomak=d=>{put_m+=d};
 const tip=(id,f)=>$(id).onclick=()=>{const n=$(id).getAttribute('aria-pressed')!='true';$(id).setAttribute('aria-pressed',n);f(n)};
-$('sam').setAttribute('aria-pressed',sam);tip('sam',n=>{sam=n;tr=2.2;if(uvod)uvod.hod=false});$('ras').value=ex*100;$('ras').oninput=e=>{uvod=null;exC=e.target.value/100};
+$('sam').setAttribute('aria-pressed',sam);tip('boje',boje);tip('sam',n=>{sam=n;tr=2.2;if(uvod)uvod.hod=false});// oslik: ucitava se tek kad zatreba
+let osl=null,zelim=false;const oboji=()=>{for(const[o,d,m]of osl)o.material=zelim?m:d};
+async function boje(n){zelim=n;if(!osl){const src=(await import('./klepetaljka-oslik.js')).default,tx={};
+ for(const k in src){const i=new Image;i.src=src[k];await i.decode();const t=tx[k]=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;t.anisotropy=8;t.needsUpdate=true}
+ const M=o=>new T.MeshStandardMaterial({roughness:.5,fog:false,...o}),mt=M({map:tx.trup}),mk=M({map:tx.krilo}),mw=M({map:tx.kotac}),z=M({color:'#f2bd17'}),c=M({color:'#a5141f'});if(osl)return oboji();osl=[];
+ toy.traverse(o=>{if(!o.isMesh)return;const m=o.name=='Tijelo_gore'?mt:/^Krilo_._gore/.test(o.name)?mk:/_lice$/.test(o.name)?mw:/_rub$/.test(o.name)?z:o.name=='Donji_blok'?c:null;if(m)osl.push([o,o.material,m])})}
+ oboji()}
+$('ras').value=ex*100;$('ras').oninput=e=>{uvod=null;exC=e.target.value/100};
 const pad=$('guraj');let px=null,pt0=0,smjer=1;const gledaj=()=>{smjer=cam.matrixWorld.elements[2]<0?-1:1};const stani=()=>{tr=2.2;if(uvod)uvod.hod=false;if(sam){sam=false;$('sam').setAttribute('aria-pressed',false)}};
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);gledaj();px=e.clientX;pt0=performance.now();v=0;stani()};
 pad.onpointermove=e=>{if(px===null)return;const n=performance.now(),d=smjer*(e.clientX-px)*.0011;v=v*.6+.4*d/Math.max(.004,(n-pt0)/1000);v=Math.max(-2,Math.min(2,v));px=e.clientX;pt0=n;pomak(d)};
@@ -87,7 +97,7 @@ const v3=new T.Vector3,qi=new T.Quaternion,korak=dt=>{
  if(px===null&&v)pomak(v*dt);
  mix.setTime(((put_m/O)%1+1)%1*.99999);
  ex+=(exC-ex)*Math.min(1,dt*7);{const a=Math.min(1,ex*2),b=Math.max(0,ex*2-1),s=a*a*(3-2*a);for(const r of RD){v3.copy(r.c).multiplyScalar(b);if(r.z)v3.applyQuaternion(qi.copy(r.o.parent.quaternion).invert());r.o.position.copy(r.b).addScaledVector(r.a,s).add(v3)}
- const e=s+.3*b,F=x=>1+.17*x,dy=.03*(e-exP),k=F(e)/F(exP);if(e!==exP){v3.copy(cam.position).sub(oc.target).multiplyScalar(k);oc.target.y+=dy;cam.position.copy(oc.target).add(v3);exP=e}}
+ const e=s+.3*b,F=x=>1+.3*x,dy=.03*(e-exP),k=F(e)/F(exP);if(e!==exP){v3.copy(cam.position).sub(oc.target).multiplyScalar(k);oc.target.y+=dy;cam.position.copy(oc.target).add(v3);exP=e}}
  pt.offset.y=-(put_m/PD)%1;pad.style.setProperty('--p',(smjer*put_m*909%22)+'px');
  if(cilj){const k=Math.min(1,dt*5);cam.position.lerp(cilj.p,k);oc.target.lerp(cilj.t,k);if(cam.position.distanceTo(cilj.p)<.002)cilj=null}
  oc.update();ren.render(sc,cam)};
