@@ -6,7 +6,7 @@ Interaktivni 3D model mehanizma tradicijske igračke iz Hrvatskog zagorja. Guran
 
 Aplikacija: https://tlaplikacije.github.io/repozitorij1/klepetaljka/
 
-AR verzija (Android, Chrome, Google Play Services for AR): https://tlaplikacije.github.io/repozitorij1/klepetaljka/ar.html
+AR verzija (mobitel s kamerom, Chrome): https://tlaplikacije.github.io/repozitorij1/klepetaljka/ar.html
 
 - `klepetaljka/index.html` aplikacija
 - `klepetaljka/ar.html` AR verzija
