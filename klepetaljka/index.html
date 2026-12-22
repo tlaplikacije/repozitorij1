@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka v13</title>
+<html lang="hr"><head><meta charset="utf-8"><title>Klepetaljka v15</title>
 <meta name="claude:search" content="Interaktivni 3D model tradicijske drvene igračke iz Hrvatskog zagorja: ptica na kotačima sa štapom. Povlačenjem prsta igračka se gura, kotači se okreću, a žice dižu krila. Može se rastaviti na dijelove radi promatranja mehanizma. Gumb Boje mijenja golo drvo, crveni i plavi oslik. Jednostavna svijetla siva pozadina.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -26,28 +26,26 @@ button[aria-pressed=true]{background:var(--plava);color:var(--bij)}
 #gumbi{display:flex;flex-wrap:wrap;gap:8px}#rl{flex:1 1 118px;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;background:#fff;border:1px solid #c6c9cd;border-radius:8px;font-weight:500;font-size:15px}#ras{flex:1;height:44px;margin:0;accent-color:#34383d;cursor:pointer}
 #guraj{height:60px;border:1px solid #c6c9cd;border-radius:8px;background:#fff;color:var(--tinta);display:grid;place-items:center;font-weight:500;font-size:16px;touch-action:none;cursor:ew-resize;position:relative;overflow:hidden}
 #guraj::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#8b9097 0 1px,transparent 1px 22px);background-size:22px 10px;background-position:var(--p,0px) 0}
-#pot{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:13px;justify-self:end;background:var(--zuta);border-radius:14px;padding-left:12px}
+#pot{display:flex;justify-content:flex-end}
 #i{width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
 #i span{width:26px;height:26px;border-radius:50%;background:var(--tinta);color:var(--zuta);display:grid;place-items:center;font-size:15px}
 #info{border:0;border-radius:12px;background:var(--bij);color:var(--tinta);max-width:min(440px,calc(100vw - 32px));padding:20px}
-#info::backdrop{background:#0008}#info h2{margin:0 0 8px;font-size:20px}#info p{margin:0 0 10px}
+#info a{color:inherit}#x{position:absolute;top:8px;right:8px;width:44px;padding:0;border:0;background:none;display:grid;place-items:center}#info h2{padding-right:44px}#info p:last-child{margin:0}#info::backdrop{background:#0008}#info h2{margin:0 0 8px;font-size:20px}#info p{margin:0 0 10px}
 @media(max-width:480px){#gumbi{gap:6px}#gumbi #sam,#gumbi #boje{flex:1 1 0}#gumbi #rl{flex:1 1 100%}#gumbi button{padding:0 11px}#rl{padding:0 10px;gap:8px}}
 </style>
 <div id="dno">
 <div id="gumbi"><button id="sam" aria-pressed="false">Hoda sama</button><button id="boje">Boje: drvo</button><label id="rl" for="ras">Rastavi<input id="ras" type="range" min="0" max="100" value="0"></label></div>
 <div id="guraj" role="slider" tabindex="0" aria-label="Guraj igračku" aria-valuenow="0">Povuci prema kljunu i guraj</div>
-<div id="pot"><span>© 2026 Toni Lončar · CC BY-NC</span><button id="i" aria-label="O aplikaciji"><span>i</span></button></div>
+<div id="pot"><button id="i" aria-label="O aplikaciji"><span>i</span></button></div>
 </div>
-<dialog id="info"><h2>Klepetaljka</h2>
-<p>Tradicijska drvena igračka iz Hrvatskog zagorja, poznata i kao leptir na kotačima. Umijeće izrade tih igračaka upisano je na UNESCO-ov popis 2009. godine.</p>
-<p>Pokret prenosi mehanizam radilice i ojnice. Oba kotača su na jednoj ravnoj osovini. U svaki je kotač izvan središta zabijena brokva. Na nju se kvači žica s dvije omče, koja gura i vuče krilo. Krilo se njiše na kožnom zglobu. Jedan okret kotača, 17,6 cm puta, daje jedan zamah.</p>
-<p>Štap ulazi u donji blok, ispod repa, pa se cijela ptica pri guranju nagne kljunom prema podu. Kroz isti blok prolazi i osovina.</p>
-<p>Oblik tijela i krila te raspon slijede fotografije prave igračke. Promjer kotača, udaljenost brokve od središta, oblik donjeg bloka i skobe na krilima su pretpostavka. Oslik je nov, u duhu zagorskih motiva.</p>
-<p>Verzija 13 · 22. 12. 2026.<br>TLaplikacije@gmail.com</p><button id="x">Zatvori</button></dialog>
+<dialog id="info" aria-labelledby="in"><button id="x" aria-label="Zatvori"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button><h2 id="in">Klepetaljka</h2>
+<p>Verzija 15</p>
+<p>© 2026 Toni Lončar · CC BY-NC</p>
+<p>Kontakt: <a href="mailto:TLaplikacije@gmail.com">TLaplikacije@gmail.com</a></p></dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 const $=i=>document.getElementById(i);
-$('i').onclick=()=>$('info').showModal();$('x').onclick=()=>$('info').close();
+$('i').onclick=()=>$('info').showModal();$('x').onclick=()=>$('info').close();$('info').onclick=e=>{if(e.target===$('info')){const r=$('info').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('info').close()}};
 try{
 const T=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'),{RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
 const mirno=matchMedia('(prefers-reduced-motion:reduce)').matches;
