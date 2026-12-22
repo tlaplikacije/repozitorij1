@@ -1,6 +1,6 @@
 # Repozitorij 1
 
-## Klepetaljka (v15)
+## Klepetaljka (v17)
 
 Interaktivni 3D model mehanizma tradicijske igračke iz Hrvatskog zagorja. Guranjem se okreću kotači, brokve pomiču žice, a žice dižu krila. Klizač „Rastavi“ razdvaja igračku na dijelove, a gumb „Boje“ mijenja golo drvo, crvenu i plavu.
 
