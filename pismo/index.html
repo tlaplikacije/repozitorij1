@@ -86,7 +86,7 @@ const okS=s=>/^[a-z0-9]{4,20}$/.test(s||"");
 const base=location.origin+location.pathname;
 const qrSvg=u=>{const g=qrcode(0,"M");g.addData(u);g.make();return g.createSvgTag({cellSize:4,margin:0,scalable:true})};
 
-/* ---------- veza: isti paket ide preko dva posrednika, duplikati se odbacuju ---------- */
+/* ---------- veza: isti paket ide preko tri posrednika, duplikati se odbacuju ---------- */
 function veza(soba,proba,primi,stanje){
   const ja=rid(6),vidio=new Map();let n=0;
   const uzmi=txt=>{if(typeof txt!=="string"||txt.length>60000)return;let m;try{m=JSON.parse(txt)}catch(e){return}
@@ -95,7 +95,7 @@ function veza(soba,proba,primi,stanje){
   if(proba){const b=new BroadcastChannel("pismo-"+soba);b.onmessage=e=>uzmi(e.data);setTimeout(()=>stanje(true));
     return m=>b.postMessage(JSON.stringify({...m,_o:ja,_n:++n}))}
   const lokal=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&q.get("ws");
-  const adr=lokal?["ws://127.0.0.1:"+(+lokal)]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+  const adr=lokal?["ws://127.0.0.1:"+(+lokal)]:["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
   const top="tl-pismo/"+soba;
   const kl=adr.map(a=>{const c=mqtt.connect(a,{clientId:"pismo_"+rid(12),reconnectPeriod:2500,connectTimeout:9000,keepalive:20,queueQoSZero:false});
     const jav=()=>stanje(kl.some(k=>k.connected));
