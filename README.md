@@ -24,3 +24,12 @@ Aplikacija: https://tlaplikacije.github.io/repozitorij1/plesaci/
 - `plesaci/plesaci-model.js` model i oslik
 
 © 2026 Toni Lončar · CC BY-NC
+
+## Pismo (v1)
+
+Jedan prizor na tri mobitela. Dva su stalna, a treći donosi posjetitelj koji skenira QR kod i postaje dio priče.
+
+Aplikacija: https://tlaplikacije.github.io/repozitorij1/pismo/
+
+- `pismo/index.html` aplikacija
+- `pismo/lib/` pisma i biblioteke (mqtt.js, qrcode-generator, Mynerve, Alegreya)
