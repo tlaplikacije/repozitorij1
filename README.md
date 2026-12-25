@@ -52,3 +52,16 @@ Aplikacija: https://tlaplikacije.github.io/repozitorij1/plamen-i-jeleni/
 - `plamen-i-jeleni/three.min.js` biblioteka three.js za 3D prikaz
 
 Slika: © Željka Gradski. Aplikacija: © 2026 Toni Lončar · CC BY-NC (licenca ne obuhvaća sliku).
+
+## Galusi (v6)
+
+Interaktivna božićna čestitka: snježna kugla u kojoj pijetao i kokoš čuvaju jaje u jaslicama pred prolazom zgrade, a oko njih trčkara mali pomeranac. Kugla se vrti jednim ili dvama prstima, a dodir budi likove i jaje.
+
+Aplikacija: https://tlaplikacije.github.io/repozitorij1/galusi/
+
+- `galusi/index.html` aplikacija
+- `galusi/three.min.js` biblioteka three.js za 3D prikaz
+- `galusi/caveat-brush-*.woff2` pismo Caveat Brush
+- `galusi/pregled.jpg` slika za pregled linka
+
+Likovni svijet prema slikama Željke Gradski. Aplikacija: © 2026 Toni Lončar · CC BY-NC (licenca ne obuhvaća slike).
