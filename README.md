@@ -42,7 +42,7 @@ Aplikacija: https://tlaplikacije.github.io/repozitorij1/berba-maslina/
 
 - `berba-maslina/index.html` aplikacija
 
-## Plamen i jeleni (v2.2)
+## Plamen i jeleni (v2.3)
 
 Prostorna interpretacija jedne slike Željke Gradski: jelen sa zvjezdanim rogovima i jahačica hodaju nad živom vatrom. Povlačenjem se okreće pogled, a dodir pali zvijezde, potiče jelena na skok i rasplamsava vatru.
 

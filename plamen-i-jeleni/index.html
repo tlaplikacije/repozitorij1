@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
-<title>Plamen i jeleni v2.2</title>
+<title>Plamen i jeleni v2.3</title>
 <meta name="claude:search" content="Interaktivna 3D sfera prema slici Željke Gradski: jelen sa zvjezdanim rogovima i jahačica lebde iznad žive, crtane vatre. Gledatelj povlači za okret, dodirom pali zvijezde, potiče jelena na skok i rasplamsava vatru.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
@@ -24,7 +24,7 @@ button:focus-visible{outline:3px solid #ffe36a;outline-offset:2px}
 <div id="lijevo"><button id="slika">Kao na slici</button><button id="zvuk" aria-pressed="false">Zvuk</button></div>
 <button id="i" aria-label="O aplikaciji">i</button>
 <div id="info" role="dialog" aria-label="O aplikaciji" hidden>
-<h1>Plamen i jeleni</h1>Verzija 2.2 · 25. 12. 2026.
+<h1>Plamen i jeleni</h1>Verzija 2.3 · 25. 12. 2026.
 <p>Prostorna interpretacija jedne slike Željke Gradski. Jelen, jahačica i plamenovi izrezani su iz same slike i dobili su volumen i pokret.</p>
 <p>Slika: © Željka Gradski<br>Aplikacija: © 2026 Toni Lončar · CC BY-NC (licenca ne obuhvaća sliku)</p>
 <p>Kontakt: <a href="mailto:TLaplikacije@gmail.com">TLaplikacije@gmail.com</a></p>
@@ -36,16 +36,19 @@ button:focus-visible{outline:3px solid #ffe36a;outline-offset:2px}
 {
 const $=i=>document.getElementById(i),T=THREE,mir=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mob=Math.min(innerWidth,innerHeight)<620;
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,mob?1.75:2));
+const greska=s=>{$('ucit').innerHTML='<div style="max-width:320px;padding:20px;text-align:center">'+s+'</div>'};
+let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:devicePixelRatio<2,powerPreference:'high-performance'})}catch(e){greska('Ovaj preglednik ne može prikazati 3D. Uključi hardversko ubrzanje u postavkama preglednika ili otvori stranicu na mobitelu.');throw e}
+const najvise=()=>Math.min(devicePixelRatio,2,Math.sqrt((mob?1.1e6:1.9e6)/(innerWidth*innerHeight)));const donja=Math.min(.6,najvise());let dpr=Math.min(najvise(),Math.sqrt((mob?6e5:9e5)/(innerWidth*innerHeight)));R.setPixelRatio(dpr); // kreće skromno, izoštri se ako uređaj stigne
+const bezKartice=(()=>{try{const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return /swiftshader|llvmpipe|basic render|software/i.test(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER))}catch(e){return false}})();
 const S=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,120);
 const U={t:{value:0},cam:{value:new T.Vector3()},gust:{value:0},hit:{value:new T.Vector4(0,0,0,0)},glow:{value:0}};
 // slika -> svijet: 100 px = 1, ishodište u trupu jelena
 const X=x=>(x-520)/100,Y=y=>(430-y)/100;
 const ld=new T.TextureLoader(),wait=[];
 const tex=(u,rep)=>{let t;wait.push(new Promise(r=>{t=ld.load(u,r)}));t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;return t};
-const SS='float ss(float a,float b,float x){float k=clamp((x-a)/(b-a),0.,1.);return k*k*(3.-2.*k);}\n',SM=o=>{o.vertexShader=SS+o.vertexShader;o.fragmentShader=SS+o.fragmentShader;return new T.ShaderMaterial(o)};
-const NOISE=`float h1(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
-float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}`;
+const SS='float ss(float a,float b,float x){float k=clamp((x-a)/(b-a),0.,1.);return k*k*(3.-2.*k);}\n',SM=o=>{o.uniforms.nz={value:NZ};o.vertexShader=SS+o.vertexShader;o.fragmentShader=SS+o.fragmentShader;return new T.ShaderMaterial(o)};
+const NOISE=`uniform sampler2D nz;float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(nz,(i+f+.5)/256.).r;}`;
+const NZ=(()=>{const n=256,d=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++){d[i*4]=Math.random()*256;d[i*4+3]=255}const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t})();
 
 /* ---------- nebo ---------- */
 const sky=new T.Mesh(new T.SphereGeometry(50,48,32),SM({side:T.BackSide,depthWrite:false,uniforms:{m:{value:tex(M.sky,1)},t:U.t},
@@ -111,7 +114,7 @@ const TX={};
 function udMat(n,o={}){const m=M[n];return SM({vertexShader:udV,fragmentShader:partF,side:T.DoubleSide,uniforms:{c:{value:TX[n]||(TX[n]=tex(m.c))},b:{value:V4(...m.b)},J:{value:o.J||V0},sw:o.sw||{value:0},arm:{value:o.arm||0},head:o.arm?B.head:{value:0},t:U.t,glow:U.glow,gust:U.gust,cam:U.cam}})}
 function lerpN(a,f){const n=a.length-1,x=Math.min(n-1e-6,Math.max(0,f*n)),i=Math.floor(x),t=x-i,q=t*t*(3-2*t);return a[i]+(a[i+1]-a[i])*q}
 function ud(n,C,o){ // C: [px,py,z, polumjer, tx,ty, pola širine crteža]
- const NS=46,NR=18,cv=new T.CatmullRomCurve3(C.map(q=>new T.Vector3(X(q[0]),Y(q[1]),q[2]))),tc=new T.CatmullRomCurve3(C.map(q=>new T.Vector3(q[4],q[5],0)));
+ const NS=34,NR=12,cv=new T.CatmullRomCurve3(C.map(q=>new T.Vector3(X(q[0]),Y(q[1]),q[2]))),tc=new T.CatmullRomCurve3(C.map(q=>new T.Vector3(q[4],q[5],0)));
  const P=[],N=[],Q=[],S1=[],I=[],Zo=new T.Vector3(0,0,1),t=new T.Vector3(),l=new T.Vector3(),d=new T.Vector3(),v=new T.Vector3();
  for(let i=0;i<=NS;i++){const e=i/NS,f=.5-.5*Math.cos(Math.PI*e);cv.getPoint(f,v);cv.getTangent(f,t);l.crossVectors(Zo,t);if(l.lengthSq()<.02)l.set(1,0,0);l.normalize();d.crossVectors(t,l).normalize();
   const L=cv.getLength(),rr=lerpN(C.map(q=>q[3]),f),de=(1-f)*L,ds=f*L,cap=x=>x<rr?Math.sqrt(Math.max(0,1-(1-x/rr)*(1-x/rr))):1,R1=rr*cap(de)*cap(ds),sl=de<rr?(1-de/rr):ds<rr?-(1-ds/rr):0;
@@ -145,8 +148,8 @@ k+=vec3(.5,.4,.1)*glow*pow(.5+.5*sin(p.y*3.2-t*3.),6.)*.7;k=mix(k,vec3(.25,.16,.
 const tocke=[],vrh=[];
 gr.forEach((b,i)=>{const pt=b.p.map((q,j)=>new T.Vector3(X(q[0]),Y(q[1]),b.z[j]).sub(PG));
  if(i&&i!=6){let e=null,ed=9;for(const q of tocke){if((q.k<6)!=(i<6))continue;const d=Math.hypot(q.x-pt[0].x,q.y-pt[0].y);if(d<ed){ed=d;e=q}}const dz=e.z-pt[0].z;pt.forEach((q,j)=>q.z+=dz*(1-j/pt.length*.6));pt[0].copy(e)}
- const c=new T.CatmullRomCurve3(pt);c.getSpacedPoints(60).forEach(q=>{q.k=i;tocke.push(q)});vrh.push(pt[pt.length-1]);const n=b.p.length*7,g=new T.TubeGeometry(c,n,1,7),a=g.attributes.position,r0=i==0||i==6?.078:.040,v=new T.Vector3();
- for(let k=0;k<a.count;k++){const s=Math.floor(k/8)/n;c.getPointAt(Math.min(1,s),v);const r=r0*(1-.62*s)*(i==0||i==6?1+.28*Math.exp(-s*14):.5+.5*Math.min(1,s*7));a.setXYZ(k,v.x+(a.getX(k)-v.x)*r,v.y+(a.getY(k)-v.y)*r,v.z+(a.getZ(k)-v.z)*r)}
+ const c=new T.CatmullRomCurve3(pt);c.getSpacedPoints(60).forEach(q=>{q.k=i;tocke.push(q)});vrh.push(pt[pt.length-1]);const n=b.p.length*7,g=new T.TubeGeometry(c,n,1,6),a=g.attributes.position,r0=i==0||i==6?.078:.040,v=new T.Vector3();
+ for(let k=0;k<a.count;k++){const s=Math.floor(k/7)/n;c.getPointAt(Math.min(1,s),v);const r=r0*(1-.62*s)*(i==0||i==6?1+.28*Math.exp(-s*14):.5+.5*Math.min(1,s*7));a.setXYZ(k,v.x+(a.getX(k)-v.x)*r,v.y+(a.getY(k)-v.y)*r,v.z+(a.getZ(k)-v.z)*r)}
  glava.add(new T.Mesh(g,mg))});
 // uši: dvije školjke, lijevo i desno od tjemena
 const uho=[-1,1].map(sd=>{const g=new T.Group(),P=[],Q=[],S1=[],I=[],NA=26,NB=12,D=new T.Vector3(sd>0?.46:.16,.42,sd*.80).normalize(),F=new T.Vector3(-.80,.10,sd*.45);F.addScaledVector(D,-F.dot(D)).normalize();const A=new T.Vector3().crossVectors(D,F);
@@ -188,11 +191,12 @@ float s1=ns(vec2(u.x*2.5+sd,h*pa.y*2.1-t*1.7))-.5,s2=ns(vec2(u.x*6.+sd*3.,h*pa.y
 vec2 w=vec2((s1*.20+s2*.07)*ss(.12,.9,h),(s1*.05+s2*.02)*h);w*=1.+gust*.5+bo;
 vec2 q=u+w*vec2(1.,.8);
 vec3 m=texture2D(d,q).rgb;
+float fw=max(fwidth(m.g),.03),a=clamp((m.g-.5)/fw+.5,0.,1.),bot=ss(0.,fade,h);
+if(a*bot<.01)discard; // prazan dio pravokutnika ne trošimo
 // potezi olovke teku prema gore, u dvije faze da crtež ostane čitak
 float sp=.26,a1=fract(t*sp+sd),a2=fract(t*sp+sd+.5),k=abs(a1*2.-1.);
 vec2 dr=vec2((s1)*.05,.13);
 vec3 c1=texture2D(c,q-dr*(a1-.5)).rgb,c2=texture2D(c,q-dr*(a2-.5)).rgb;vec3 col=mix(c1,c2,k);
-float fw=max(fwidth(m.g),.03),a=clamp((m.g-.5)/fw+.5,0.,1.);
 // svjetliji pramenovi koji se penju
 float tong=ss(.56,.80,ns(vec2(u.x*5.+s1*1.5+sd,h*pa.y*2.2-t*1.25))*.7+ns(vec2(u.x*13.,h*pa.y*4.-t*2.2))*.3);
 col=mix(col,col*vec3(1.16,1.08,.8)+vec3(.13,.08,.0),tong*.8);
@@ -200,17 +204,14 @@ float lowr=ss(.62,.36,ns(vec2(u.x*4.+sd*2.,h*pa.y*1.6-t*.9)));col=mix(col,col*ve
 float rim=1.-ss(.5,.98,m.g);col=mix(col,vec3(.66,.15,.03),rim*.75);
 col=pow(col,vec3(.92));col*=(.99+.05*ns(u*pa*vec2(60.,90.)))*(dim+bo*.3+gust*.12);
 col*=mix(vec3(1.06,.74,.50),vec3(1.),ss(.68,.96,dim));
-float halo=pow(m.r,1.5)*(.55+.6*ns(vec2(u.x*5.,h*6.-t*2.)))*.62;      // crveni plašt oko plamena, kao na slici
-vec3 hc=mix(vec3(.62,.10,.03),vec3(.90,.32,.05),m.r*m.r)*dim;
-float bot=ss(0.,fade,h);
-float A=max(a,halo);vec3 K=mix(hc,col,a);
-gl_FragColor=vec4(K,A*bot);if(gl_FragColor.a<.01)discard;}`;
+gl_FragColor=vec4(col,a*bot);}`;
 const FT={};const fire=[];
 function flame(n,x,y,z,s,o={}){const m=M[n],w=(m.b[2]-m.b[0])/100*s,h=(m.b[3]-m.b[1])/100*s*(o.h||1);
  const tx=FT[n]||(FT[n]={c:tex(m.c),d:tex(m.d),g:new T.PlaneGeometry(1,1,8,26)});
  const me=new T.Mesh(tx.g,SM({vertexShader:flV,fragmentShader:flF,transparent:true,depthWrite:false,side:T.DoubleSide,extensions:{derivatives:true},
  uniforms:{c:{value:tx.c},d:{value:tx.d},sz:{value:new T.Vector4(w,h,o.m?-1:1,0)},pa:{value:new T.Vector2(w/3,h/3)},cam:U.cam,t:U.t,gust:U.gust,hit:U.hit,sd:{value:(fire.length*2.399)%6.28},low:{value:o.low??1},amp:{value:(o.amp??1)*Math.min(1.4,h*.16)},dim:{value:o.dim??1},fade:{value:o.fade??.2}}}));
- me.position.set(x,y,z);me.frustumCulled=false;S.add(me);fire.push(me);return me}
+ me.position.set(x,y,z);me.frustumCulled=false;S.add(me);
+ fire.push(me);return me}
 // plamen na svom mjestu sa slike
 const at=(n,z,o={})=>{const b=M[n].b;return flame(n,X((b[0]+b[2])/2),Y(b[3]),z,1,{low:.9,...o})};
 at('f1',-.9);at('f2',-1.2);at('f8',-.75);at('f7',-.95);
@@ -220,11 +221,11 @@ flame('f16',-3.6,-9.6,2.4,1.15);flame('f8',1.6,-10.6,2.2,.95,{m:1});flame('f2',4
 // krug vatre oko jelena
 let sr=7;const rn=()=>(sr=(sr*16807)%2147483647)/2147483647;
 const vr=['f1','f2','f8','f16','f2','f1','f7','f8'];
-const N1=mob?13:16,N2=mob?18:24;
+const N1=mob?11:13,N2=mob?14:17;
 for(let i=0;i<N1;i++){const a=(i+rn()*.6)/N1*6.283,r=3.6+rn()*2;const front=Math.sin(a)>.25;flame(vr[i%8],Math.cos(a)*r,-10.3-rn(),Math.sin(a)*r,front?.72:.85,{m:rn()>.5,dim:.98})}
 for(let i=0;i<N2;i++){const a=(i+rn()*.5)/N2*6.283,r=11.5+rn()*3.5;flame(vr[(i*3+1)%8],Math.cos(a)*r,-11-rn(),Math.sin(a)*r,1.25+rn()*.5,{m:rn()>.5,dim:.80})}
 // latice koje vise u zraku u pozadini, kao desno na slici
-const lt=['f3','f6','f5','f4','f9','f10'];for(let i=0;i<(mob?12:18);i++){const a=i/(mob?12:18)*6.283+.2,r=13+rn()*4;flame(lt[i%6],Math.cos(a)*r,-2.5+rn()*4.5,Math.sin(a)*r,1.0+rn()*.7,{m:rn()>.5,dim:.72,low:0,fade:.02,amp:1.5})}
+const lt=['f3','f6','f5','f4','f9','f10'];for(let i=0;i<(mob?8:11);i++){const a=i/(mob?8:11)*6.283+.2,r=13+rn()*4;flame(lt[i%6],Math.cos(a)*r,-2.5+rn()*4.5,Math.sin(a)*r,1.0+rn()*.7,{m:rn()>.5,dim:.72,low:0,fade:.02,amp:1.5})}
 
 // more vatre na dnu
 const sea=new T.Mesh(new T.CircleGeometry(30,64,0),SM({uniforms:{m:{value:tex(M.sea,1)},t:U.t},vertexShader:`varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -252,7 +253,7 @@ fragmentShader:`varying float l,s;void main(){float r=length(gl_PointCoord-.5);i
 /* ---------- pogled i dodir ---------- */
 let az=0,el=.02,di=0,taz=0,tel=.02,tdi=1,idle=0,home=1,D0=12;
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:50;const p=Math.tan(cam.fov*Math.PI/360);D0=Math.min(15,Math.max(5.2/p,3.9/(p*cam.aspect)));cam.updateProjectionMatrix()}
-addEventListener('resize',size);size();
+addEventListener('resize',()=>{const n=najvise();if(n<dpr){dpr=n;R.setPixelRatio(dpr)}size()});size();
 const P=new Map();let moved=0,pd=0;const cv=$('c');
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==1)moved=0;pd=0;idle=0});
 cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];
@@ -310,13 +311,17 @@ function korak(dt){now+=dt;idle+=dt;U.t.value=now*(mir?.35:1);const t=U.t.value;
  let sum=0;for(const z of Z){if(z.w&&now>z.w){z.w=0;z.on=1;z.b=1.2}z.b*=Math.exp(-dt*1.5);z.l.value=z.on*(.82+.18*Math.sin(t*2.3+z.i*2.1)+.10*Math.sin(t*5.7+z.i))+z.b;z.m.rotation.y=Math.sin(t*.8+z.i)*.5+z.b*2;z.m.scale.setScalar(.135*z.s*(1+z.b*.22));sum+=z.l.value}
  U.glow.value=Math.min(1.25,sum/Z.length);
  const q=now-hitT;U.hit.value.w=q<3.2?Math.min(1,q*5)*Math.exp(-q*1.1)*1.5:0;U.gust.value=Math.max(0,Math.sin(t*.37)*Math.sin(t*.83))*.5+j*.7;
- for(const f of fire)f.renderOrder=200-Math.round(f.position.distanceTo(cam.position)*6);
+ for(const f of fire){const q=f.position.distanceTo(cam.position);f.renderOrder=200-Math.round(q*6);
+  const x=f.position.x-cam.position.x,z=f.position.z-cam.position.z,iza=-(x*cam.position.x+z*cam.position.z)<-3*D0*di;f.visible=!iza}
  R.render(S,cam)}
-window.__korak=korak;window.__set=(a,b,c)=>{az=taz=a;el=tel=b;di=tdi=c;home=0;idle=0};window.__tap=tap;window.__hod=v=>hod=v;
+window.__korak=korak;window.__set=(a,b,c)=>{az=taz=a;el=tel=b;di=tdi=c;home=0;idle=0};window.__tap=tap;window.__dpr=()=>[dpr,R.info.render.calls];window.__hod=v=>hod=v;
 const auto=()=>!window.__stop;
-Promise.all(wait).then(()=>{korak(.016);$('ucit').style.opacity=0;setTimeout(()=>$('ucit').remove(),1300);setTimeout(()=>$('uputa').style.opacity=0,9000);window.__ok=1;
- let sp=16,br=0,dpr=R.getPixelRatio();requestAnimationFrame(function f(ms){if(auto()&&!document.hidden)korak(Math.min(.05,Math.max(0,(ms-last)/1000)));const q=ms-last;last=ms;
- if(q<400&&!document.hidden){sp+=(q-sp)*.05;if(++br>90&&sp>27&&dpr>.8){dpr=Math.max(.8,dpr*.82);R.setPixelRatio(dpr);size();br=0}} // spor uređaj: manja razlučivost umjesto trzanja
+Promise.all(wait).then(()=>{korak(.016);$('ucit').style.opacity=0;setTimeout(()=>$('ucit').remove(),1300);if(bezKartice)$('uputa').textContent='Preglednik crta bez grafičke kartice, zato je sporo. Uključi hardversko ubrzanje u njegovim postavkama.';setTimeout(()=>$('uputa').style.opacity=0,bezKartice?20000:9000);window.__ok=1;
+ let br=0,zb=0,manje=0,rast=1;requestAnimationFrame(function f(ms){if(auto()&&!document.hidden)korak(Math.min(.05,Math.max(0,(ms-last)/1000)));const q=ms-last;last=ms;
+ if(q<1500&&!document.hidden&&++br>6){zb+=q;if(br>=22||zb>900){const sr=zb/(br-6);br=zb=0;const n=najvise();
+  if(sr>23){rast=0;if(dpr>donja){dpr=Math.max(donja,dpr*Math.max(.55,Math.sqrt(17/sr)));R.setPixelRatio(dpr);size();R.render(S,cam)}
+   else if(manje<2){manje++;fire.forEach((f,i)=>{if(i>12&&!f.maknut&&i%2==manje-1&&(manje<2||i%4==1)){f.maknut=1;S.remove(f)}})}}
+  else if(sr<18&&rast&&dpr<n){dpr=Math.min(n,dpr*1.2);R.setPixelRatio(dpr);size();R.render(S,cam)}}}
  requestAnimationFrame(f)})});
 }
 </script></body></html>
