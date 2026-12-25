@@ -41,3 +41,14 @@ Igra berbe maslina u 3D-u. Biraš red kojim se beru masline, voziš traktor, sku
 Aplikacija: https://tlaplikacije.github.io/repozitorij1/berba-maslina/
 
 - `berba-maslina/index.html` aplikacija
+
+## Plamen i jeleni (v2.2)
+
+Prostorna interpretacija jedne slike Željke Gradski: jelen sa zvjezdanim rogovima i jahačica hodaju nad živom vatrom. Povlačenjem se okreće pogled, a dodir pali zvijezde, potiče jelena na skok i rasplamsava vatru.
+
+Aplikacija: https://tlaplikacije.github.io/repozitorij1/plamen-i-jeleni/
+
+- `plamen-i-jeleni/index.html` aplikacija
+- `plamen-i-jeleni/three.min.js` biblioteka three.js za 3D prikaz
+
+Slika: © Željka Gradski. Aplikacija: © 2026 Toni Lončar · CC BY-NC (licenca ne obuhvaća sliku).
