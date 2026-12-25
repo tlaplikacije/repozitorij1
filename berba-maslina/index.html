@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
-<title>Prva njiva 3D v11.4</title>
+<title>Prva njiva 3D v11.5</title>
 <meta name="claude:search" content="Igra berbe maslina u 3D: maslinik sa suhozidom, kućicom, traktorom i obitelji berača. Biraš red kojim se beru masline, voziš traktor, kupiš kašete i hodaš kroz njivu. 3D verzija igre Prva njiva, berba maslina, strategija i šetnja.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
@@ -103,7 +103,7 @@ body.menu :is(#bar,#hud,#tools,#side,#toast,#lab,#pal,#joy){display:none!importa
 <div id="info" hidden><div class="card" role="dialog" aria-modal="true" aria-label="O aplikaciji">
   <button class="x" id="iClose" aria-label="Zatvori">✕</button>
   <p style="font-family:var(--display);font-size:22px;margin-top:0">Prva njiva 3D</p>
-  <p>verzija 11.4 · 25. 12. 2026.</p>
+  <p>verzija 11.5 · 25. 12. 2026.</p>
   <p>Autor: Toni Lončar · kontakt: TLaplikacije@gmail.com</p>
   <p>Licenca: CC BY-NC</p>
   <p>Izrađeno uz pomoć AI alata (Claude)</p>
@@ -1294,10 +1294,16 @@ let AK=null;function akcija(){AK=null;if(V.m==='hod'&&igra()&&!G.stopped){const 
  e.addEventListener('keydown',v=>{if(v.key===' '&&AK&&AK.d){v.preventDefault();HO.beri=true}});e.addEventListener('keyup',g)}
 function mojaBerba(dt){if(!(HO.beri||V.m==='hod'&&tip.has(' '))||!AK||!AK.d||G.brk)return;const t=AK.t;if(t.state!=='picking')return;t.progress=Math.min(cap(t),t.progress+dt*1.6/t.work);if(t.progress>=1-1e-6){t.progress=1;t.state='picked';G.pickers.forEach(q=>{if(q.tree===t)q.tree=null});toast('Maslina je obrana, sad je treba istresti u kašete')}}
 
+/* ---------- cijeli zaslon: prvi pritisak bilo gdje, poslije preko izbornika Prikaz ---------- */
+const cijeli=()=>document.fullscreenElement||document.webkitFullscreenElement;
+async function cijeliZaslon(u,tiho){const e=document.documentElement;try{if(u){const f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)throw 0;await f.call(e,{navigationUI:'hide'})}else await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){if(!tiho)toast('Ovdje cijeli zaslon nije dopušten. Otvori igru u pregledniku.')}}
+addEventListener('click',()=>{if(!cijeli())cijeliZaslon(true,true)},{once:true,capture:true});
+for(const d of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(d,()=>{zatvori();mjeri()});
+
 /* ---------- izbornici: kao u programima na računalu ---------- */
 let stanje=false;const MEN={igra:()=>[['Pauza',()=>$('bPause').click(),paused],['Brzina',[1,2,3,4].map(n=>[n+'×',()=>{speed=n-1||4;if(n===1)speed=4;$('bSpeed').click()},speed===n])],0,['Upute',()=>{if(igra()){TUT={k:1};tutShow()}}],['Glavni izbornik',izadi]],
  pogled:()=>[['Odozgo',()=>{if(tool==='t')setTool('r');pogled('karta')},V.m==='karta'],['Hodaj',()=>{if(tool==='t')setTool('r');pogled('hod')},V.m==='hod'],['Iza traktora',()=>pogled('traktor'),V.m==='traktor'],0,['Pokaži polje',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri()}],['Pokaži kućicu',()=>{if(tool==='t')setTool('r');pogled('karta');Object.assign(V,{x:mX(KUC.x),z:mZ(KUC.y),d:SW<SH?13:11,pit:.98,yaw:Math.PI})}],['Pokaži cijelu njivu',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri(1)}]],
- prikaz:()=>[['Što govore',()=>{TXTON=!TXTON;pamti('berba-tekst',TXTON?'1':'0')},TXTON],['Imena',()=>{imena=!imena;pamti('berba-3d-imena',imena?'1':'0')},imena],['Stanje berbe',()=>{stanje=!stanje;$('stats').hidden=!stanje},stanje],0,['Kvaliteta',['Lijepo','Brzo'].map(k=>[k,()=>{kval=k;pamti('berba-3d-kval',k);primijeni();mjeri()},kval===k])]]};
+ prikaz:()=>[['Cijeli zaslon',()=>cijeliZaslon(!cijeli()),!!cijeli()],0,['Što govore',()=>{TXTON=!TXTON;pamti('berba-tekst',TXTON?'1':'0')},TXTON],['Imena',()=>{imena=!imena;pamti('berba-3d-imena',imena?'1':'0')},imena],['Stanje berbe',()=>{stanje=!stanje;$('stats').hidden=!stanje},stanje],0,['Kvaliteta',['Lijepo','Brzo'].map(k=>[k,()=>{kval=k;pamti('berba-3d-kval',k);primijeni();mjeri()},kval===k])]]};
 function primijeni(){const b=kval==='Brzo';sun.shadow.mapSize.setScalar(b?1024:2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}lisM.forEach(m=>m.castShadow=!b);kominM.lako(b);sjP=0}
 function zatvori(){document.querySelectorAll('.izb').forEach(e=>e.remove());document.querySelectorAll('#bar [data-m]').forEach(b=>b.setAttribute('aria-expanded','false'))}
 function otvori(L,x,y,pod){const m=mk('div','izb',document.body);m.setAttribute('role','menu');for(const s of L){if(!s){mk('hr','',m);continue}const b=mk('button',s[2]?'ck':'',m);b.textContent=s[0];b.setAttribute('role','menuitem');
