@@ -34,7 +34,7 @@ Aplikacija: https://tlaplikacije.github.io/repozitorij1/pismo/
 - `pismo/index.html` aplikacija
 - `pismo/lib/` pisma i biblioteke (mqtt.js, qrcode-generator, Mynerve, Alegreya)
 
-## Prva njiva 3D, berba maslina (v11.3)
+## Prva njiva 3D, berba maslina (v11.4)
 
 Igra berbe maslina u 3D-u. Biraš red kojim se beru masline, voziš traktor, skupljaš kašete i hodaš kroz njivu.
 

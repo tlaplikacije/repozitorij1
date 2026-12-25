@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
-<title>Prva njiva 3D v11.3</title>
+<title>Prva njiva 3D v11.4</title>
 <meta name="claude:search" content="Igra berbe maslina u 3D: maslinik sa suhozidom, kućicom, traktorom i obitelji berača. Biraš red kojim se beru masline, voziš traktor, kupiš kašete i hodaš kroz njivu. 3D verzija igre Prva njiva, berba maslina, strategija i šetnja.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
@@ -103,7 +103,7 @@ body.menu :is(#bar,#hud,#tools,#side,#toast,#lab,#pal,#joy){display:none!importa
 <div id="info" hidden><div class="card" role="dialog" aria-modal="true" aria-label="O aplikaciji">
   <button class="x" id="iClose" aria-label="Zatvori">✕</button>
   <p style="font-family:var(--display);font-size:22px;margin-top:0">Prva njiva 3D</p>
-  <p>verzija 11.3 · 25. 12. 2026.</p>
+  <p>verzija 11.4 · 25. 12. 2026.</p>
   <p>Autor: Toni Lončar · kontakt: TLaplikacije@gmail.com</p>
   <p>Licenca: CC BY-NC</p>
   <p>Izrađeno uz pomoć AI alata (Claude)</p>
@@ -449,14 +449,14 @@ function jobsTick(dt){teamTick();autoQueue();helperTick();dragTick(dt);pourTick(
 /* ---------- berači ---------- */
 // obid: svi ulaze kroz vrata i sjedaju za stol u kućici, poslije istim putem van
 const SJED=[];for(let j=0;j<7;j++)for(const s of [1,-1])SJED.push({x:KUC.x+[0,-1,1,-2,2,-3,3][j]*8.4,y:KUC.y+s*13});for(const s of [-1,1])for(const q of [-1,1])SJED.push({x:KUC.x+s*35.7,y:KUC.y+q*5});
-function putDoStola(p,s){const V0={x:KUC.vx,y:HOUSE.y+HOUSE.h+9},o=[];
-  if(p.y<HOUSE.y+HOUSE.h){if(p.x>585)o.push(...(p.y<HOUSE.y?[{x:641,y:HOUSE.y-6}]:[]),{x:641,y:V0.y});else o.push(...(p.y<HOUSE.y?[{x:510,y:HOUSE.y-6}]:[]),{x:512,y:V0.y})}
-  o.push(V0,{x:KUC.vx,y:662});if(s.y<KUC.y-8)o.push({x:622,y:658},{x:622,y:608},{x:s.x,y:610});else o.push({x:s.x,y:656});o.push(s);return o}
+function putDoStola(p,s){const V0={x:KUC.vx,y:HOUSE.y-9},JU=HOUSE.y+HOUSE.h,o=[];
+  if(p.y>HOUSE.y){if(p.x>585)o.push(...(p.y>JU?[{x:641,y:JU+6}]:[]),{x:641,y:V0.y});else o.push(...(p.y>JU?[{x:510,y:JU+6}]:[]),{x:512,y:V0.y})}
+  o.push(V0,{x:KUC.vx,y:608});if(s.y>KUC.y+8)o.push({x:622,y:612},{x:622,y:662},{x:s.x,y:660});else o.push({x:s.x,y:613});o.push(s);return o}
 function obid(p,dt){if(p.away||p.dragT)return false;const sp=p.kind==='r'?85:62,mar=G.brk==='marenda'&&!G.stopped;
   if(mar&&!p.ob){if(p.onT)return false;cancelTask(p);p.linger=p.tree=p.cmd=p.grp=null;p.chat=p.smoke=0;p.idle=false;const z=new Set(people().map(q=>q.ob&&q.ob.s));const s=SJED.find(q=>!z.has(q));if(!s)return false;p.ob={s,o:putDoStola(p,s),i:0}}
   if(!p.ob)return false;const b=p.ob;
   if(mar){if(b.i<b.o.length){if(step(p,b.o[b.i],dt,sp))b.i++}else{p.walking=false;b.sj=true}return true}
-  if(!b.van){b.van=b.o.slice(0,b.i).reverse();const k=b.van.findIndex(q=>q.y===HOUSE.y+HOUSE.h+9&&q.x===KUC.vx);b.van=k<0?[]:b.van.slice(0,k+1);b.sj=false}
+  if(!b.van){b.van=b.o.slice(0,b.i).reverse();const k=b.van.findIndex(q=>q.y===HOUSE.y-9&&q.x===KUC.vx);b.van=k<0?[]:b.van.slice(0,k+1);b.sj=false}
   if(!b.van.length){p.ob=null;return false}if(step(p,b.van[0],dt,sp))b.van.shift();return true}
 // stari raspored oko kućice
 function houseSpots(n){const h=G.house,out=[];for(const m of [15,37]){const x0=h.x-m,y0=h.y-m,w=h.w+2*m,hh=h.h+2*m,L=2*(w+hh),k=Math.max(8,Math.round(L/24));
@@ -488,9 +488,9 @@ function updPicker(p,dt){
   if(p.helping){if(G.stopped){dropCarry(p);p.task=null;p.busy=0;p.helping=false}else if(!p.task&&!(p.busy>0)){p.helping=false}else{updRunner(p,dt);return}}
   const sp=40*p.skill;
   if(G.stopped){step(p,{x:G.table.x+10+(p.i%5)*24,y:G.table.y-30+Math.floor(p.i/5)*18},dt,sp);return}
-  if(p.special==='cook'&&G.brk!=='marenda'){p.tree=null;step(p,{x:G.house.x+30+p.i%2*40,y:G.house.y+G.house.h+12},dt,sp);return}
+  if(p.special==='cook'&&G.brk!=='marenda'){p.tree=null;step(p,{x:G.house.x+30+p.i%2*40,y:G.house.y-12},dt,sp);return}
   if(p.special==='fetch'){p.tree=null;
-    if(p.fstep!=='back'){if(step(p,{x:G.house.x+G.house.w-20,y:G.house.y+G.house.h+12},dt,sp*1.2))p.fstep='back';return}
+    if(p.fstep!=='back'){if(step(p,{x:G.house.x+G.house.w-20,y:G.house.y-12},dt,sp*1.2))p.fstep='back';return}
     const ws=G.pickers.filter(q=>!q.away&&!q.onT&&q!==p&&q.special!=='cook');if(ws.length&&p.fstep==='back'&&!p.dsT){p.dsT=1;G.drink={x:ws.reduce((a,q)=>a+q.x,0)/ws.length,y:ws.reduce((a,q)=>a+q.y,0)/ws.length}}
     if(step(p,G.drink,dt,sp*1.1)){p.special=null;p.dsT=0;G.brk='pice';G.brkEnd=G.clock+30;toast('Stiglo je piće! Pauza pola sata.')}return}
   if(G.brk){p.tree=null;p.cmd=null;step(p,brkSpot(p),dt,sp);return}
@@ -898,7 +898,7 @@ const kominM={};
   const tR=ins(tg,tm,2600);for(let i=0;i<9000&&tR.count<2600;i++){const x=sl(40,960),y=sl(560,1450);if(!inPolyG(x,y,FENCE)||inPolyG(x,y,PRIL)||Math.sin(x*.021)*Math.cos(y*.017)+sl(-.9,.9)<.1)continue;const s=sl(.6,1.4);stavi(tR,mX(x),vis_(x,y),mZ(y),sl(0,6),s)}}
 
 /* ---------- kućica, komin, stol, kolci ---------- */
-const KU=KUC;{const w=HOUSE.w/MJ,d=HOUSE.h/MJ,h=2.5,db=.26,X=mX(HOUSE.x+HOUSE.w/2),Z=mZ(HOUSE.y+HOUSE.h/2),y=visM(X,Z),g=new T.Group,vX=mX(KU.vx)-X;g.position.set(X,y,Z);S.add(g);
+const KU=KUC;{const w=HOUSE.w/MJ,d=HOUSE.h/MJ,h=2.5,db=.26,X=mX(HOUSE.x+HOUSE.w/2),Z=mZ(HOUSE.y+HOUSE.h/2),y=visM(X,Z),g=new T.Group,vX=mX(KU.vx)-X;g.position.set(X,y,Z);g.scale.z=-1;S.add(g); // pročelje gleda na gornje polje
   const km=new T.MeshLambertMaterial({map:TOC}),zb=[],bi=[],zi=(W_,H_,D_,x,y_,z)=>{const q=new T.BoxGeometry(W_,H_,D_).translate(x,y_,z),p=q.attributes.position,n=q.attributes.normal,u=q.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(Math.abs(n.getX(i))>.5?p.getZ(i):p.getX(i))/2.4,(Math.abs(n.getY(i))>.5?p.getZ(i):p.getY(i))/2.4);zb.push(q)};
   // zidovi s pravim otvorom za vrata, iznutra bijela žbuka
   const v0=vX-.5,v1=vX+.5,hd=2.02,F=d/2-db/2,ib=(W_,H_,D_,x,y_,z)=>bi.push(kut(W_,H_,D_,'#efe8d8',x,y_,z));
@@ -919,7 +919,7 @@ const KU=KUC;{const w=HOUSE.w/MJ,d=HOUSE.h/MJ,h=2.5,db=.26,X=mX(HOUSE.x+HOUSE.w/
   const zN=-id/2,U=[kut(1.3,.9,.4,'#7d5a38',-1.6,.5,zN+.22),kut(1.3,.9,.24,'#8a6642',-1.6,1.5,zN+.14),kut(.6,.8,.02,'#cfd9d6',-1.92,1.5,zN+.27),kut(.6,.8,.02,'#cfd9d6',-1.28,1.5,zN+.27),kug(.17,'#3f6b45',-1.9,1.1,zN+.24,1,1.1,1),val(.09,.09,.02,'#f4f1e8',-1.35,.97,zN+.24),val(.08,.06,.16,'#c9704a',-1.1,1.03,zN+.24),
    kut(.62,.46,.04,'#5d4226',.1,1.65,zN+.04),kut(.52,.36,.05,'#7fb0c8',.1,1.65,zN+.045),kut(.52,.13,.055,'#c9a56a',.1,1.54,zN+.045),boj(mj_(new T.CylinderGeometry(.26,.26,.62,14),1.95,.4,zN+.36,Math.PI/2),'#8b5f38'),boj(mj_(new T.CylinderGeometry(.268,.268,.07,14),1.95,.4,zN+.2,Math.PI/2),'#3b3b3b'),boj(mj_(new T.CylinderGeometry(.268,.268,.07,14),1.95,.4,zN+.52,Math.PI/2),'#3b3b3b'),kut(.6,.12,.5,'#5d4226',1.95,.12,zN+.36),kut(1.1,.05,.22,'#8a6642',1.7,1.45,zN+.13),val(.06,.06,.2,'#c9b23a',1.35,1.57,zN+.13),val(.06,.06,.2,'#a8b04a',1.55,1.57,zN+.13),val(.06,.06,.2,'#c9b23a',1.75,1.57,zN+.13),val(.07,.07,.16,'#b5552f',2,1.55,zN+.13)];me(spoj([...bi,...U]),VM,true,g);
   // stol za sve i klupe
-  const tx=mX(KU.x)-X,tz=mZ(KU.y)-Z,TL_=4.3,TW=1.12,st=[kut(TL_,.07,TW,'#a37a4c',0,.76,0),kut(TL_-.3,.1,TW-.25,'#7b5533',0,.68,0)];for(const s of[-1,1]){for(const x of[-1.85,1.85])st.push(kut(.1,.74,.1,'#7b5533',x,.37,s*.42));st.push(kut(4.2,.06,.32,'#8d6640',0,.45,s*.93));for(const x of[-1.8,0,1.8])st.push(kut(.08,.44,.26,'#7b5533',x,.22,s*.93));for(const q_ of[-1,1])st.push(val(.17,.17,.05,'#8d6640',s*2.55,.45,q_*.36),val(.12,.15,.43,'#7b5533',s*2.55,.22,q_*.36))}
+  const tx=mX(KU.x)-X,tz=Z-mZ(KU.y),TL_=4.3,TW=1.12,st=[kut(TL_,.07,TW,'#a37a4c',0,.76,0),kut(TL_-.3,.1,TW-.25,'#7b5533',0,.68,0)];for(const s of[-1,1]){for(const x of[-1.85,1.85])st.push(kut(.1,.74,.1,'#7b5533',x,.37,s*.42));st.push(kut(4.2,.06,.32,'#8d6640',0,.45,s*.93));for(const x of[-1.8,0,1.8])st.push(kut(.08,.44,.26,'#7b5533',x,.22,s*.93));for(const q_ of[-1,1])st.push(val(.17,.17,.05,'#8d6640',s*2.55,.45,q_*.36),val(.12,.15,.43,'#7b5533',s*2.55,.22,q_*.36))}
   const so=me(spoj(st),VM,true,g);so.position.set(tx,.06,tz);
   const hr=[],tan=(x,z,i)=>hr.push(val(.125,.1,.025,'#f4f1e8',x,.81,z,0,0,0,12),kug(.055,['#8a4a2c','#8a9a4a','#caa25a'][i%3],x-.03,.84,z,1.2,.6,1,6,4),kug(.045,['#7d9a45','#b5552f','#e0c98a'][i%3],x+.045,.838,z+.02,1,.6,1,6,4),val(.035,.028,.09,i%2?'#7a2030':'#cfe0e4',x+.13,.84,z*.72,0,0,0,7));for(let i=0;i<7;i++){tan((i-3)*.6,.4,i);tan((i-3)*.6,-.4,i+1)}for(const s of[-1,1])for(const q_ of[-1,1])tan(s*1.98,q_*.27*0+q_*.2,s+q_+3);
   for(const[x,c]of[[-1.2,'#35502e'],[-.1,'#6b1f2a'],[1.1,'#35502e']])hr.push(val(.045,.05,.24,c,x,.92,.05),val(.018,.03,.1,c,x,1.08,.05));for(const x of[-.7,.75])hr.push(kug(.15,'#c58a4a',x,.87,0,1.5,.7,1),kug(.1,'#d9a562',x+.2,.86,.02,.5,.8,1));hr.push(val(.24,.17,.13,'#5a5f63',.3,.86,0),kug(.2,'#a55f38',.3,.92,0,1,.35,1),val(.25,.2,.03,'#e8e2d0',-1.65,.82,0),...[0,1,2,3].map(i=>kug(.07,i%2?'#8a4a2c':'#a55f38',-1.72+(i%2)*.14,.87,i>1?.06:-.06,1.3,.6,1,6,4)),val(.16,.1,.1,'#dfe6d2',1.6,.85,0),kug(.13,'#6f9a45',1.6,.89,0,1,.5,1));
@@ -1037,7 +1037,7 @@ function lik(p,dt){const g=p.g;g.visible=!p.away;if(p.away)return;const X=mX(p.x
     else if(c||(p.onT&&tr.loadAnim>G.t))ruke=[-1.05,.02,-1.05,-.02];
     else if(p.dragT&&p.atDrag){nag=-.25;ruke=[-1.2,.1,-1.2,-.1];cy=st(p.dragT)}
     else if(p.kind==='p'&&t&&!p.walking&&t.state==='picking'&&!G.brk){grab=true;cy=st(t);const a=T_*5.5,q=Math.sin(a);ruke=[-2.35-.35*Math.sin(a+1.8),.12,-2.55+.45*q,-.1];gn=-.35}
-    else if(p.special==='cook'&&!p.walking){cy=Math.PI;ruke=[-.9+Math.sin(T_*5)*.25,.05,-1.1-Math.sin(T_*5)*.25,-.05]}
+    else if(p.special==='cook'&&!p.walking){cy=0;ruke=[-.9+Math.sin(T_*5)*.25,.05,-1.1-Math.sin(T_*5)*.25,-.05]}
     else if(G.brk&&!p.walking){const q=G.brk==='pice'?G.drink:{x:579,y:639};cy=st(q);ruke=[-.2,.05,Math.sin(T_*.9)>.45?-2.1:-1.2,.25];gn=0}
     else if(p.smoke>0)ruke=[-.1,.05,Math.sin(T_*.8)>.3?-2.2:-.5,.3];
     else if(!p.walking&&(p.chat>0||p.idle)){const q=p.grp?p.grp:null;if(q)cy=st(q);const a=Math.sin(T_*2.3),b=Math.sin(T_*.6)>0;ruke=[b?-.8-.3*a:-.1,.15,b?-.2:-.9+.35*a,-.15];gn=.06*a}
@@ -1069,7 +1069,7 @@ function dinamika(dt){const tr=G.tractor;G.posada=crewT();
   // komin, stol, piće, kolci
   const va=G.clock>=10.5*60&&G.clock<11*60+40;kominM.v.visible=va;kominM.v.scale.y=.8+.3*Math.sin(uT.value*11);kominM.meso.visible=va&&G.clock>10*60+45;kominM.stol.visible=!!G.ev.cook&&G.clock<12*60+10;demi.visible=G.brk==='pice';if(demi.visible)demi.position.set(mX(G.drink.x),vis_(G.drink.x,G.drink.y),mZ(G.drink.y));
   {const ob=G.brk==='marenda'&&people().some(p=>p.ob&&p.ob.i>1),kv=kominM.vis=ob?Math.min(1,kominM.vis+dt/1.6):Math.max(0,kominM.vis-dt/1.6),e=glat(0,1,kv);kominM.krov.position.y=e*5.5;kominM.krov.visible=kv<1;kominM.kmat.forEach(m=>m.opacity=1-glat(.35,1,kv));kominM.krov.children.forEach(m=>m.castShadow=kv<.4);
-   const ot=G.ev.cook&&G.clock<12*60+25;kominM.vrata.rotation.y=mek(kominM.vrata.rotation.y,ot||V.m==='hod'&&Math.hypot(kX(V.hx)-KUC.vx,kY(V.hz)-HOUSE.y-HOUSE.h)<45?-1.75:0,4,dt)}
+   const ot=G.ev.cook&&G.clock<12*60+25;kominM.vrata.rotation.y=mek(kominM.vrata.rotation.y,ot||V.m==='hod'&&Math.hypot(kX(V.hx)-KUC.vx,kY(V.hz)-HOUSE.y)<45?-1.75:0,4,dt)}
   DIM.forEach(s=>{const f=(uT.value*.22+s.i/16)%1;s.visible=va||(s.i<5&&KAM.visible);if(!s.visible)return;const q=va?[mX(527),vis_(527,638)+.9,mZ(638)]:[KAM.position.x,KAM.position.y+.5,KAM.position.z];s.position.set(q[0]+f*2.6+Math.sin(f*9+s.i)*.25,q[1]+f*(va?5.5:1.6),q[2]-f*.8);s.scale.setScalar(.35+f*2.4);s.material.opacity=.5*Math.min(1,f*8)*(1-f)});
   for(const q of KOL)q.u.visible=!(fieldOpenZ(q.k.a)&&fieldOpenZ(q.k.b))}
 function mk(tag,cls,parent){const e=document.createElement(tag);if(cls)e.className=cls;parent.appendChild(e);return e}
@@ -1228,7 +1228,7 @@ function pogled(m){if(V.m===m)return;V.bP.copy(cam.position);V.bQ.copy(cam.quate
   V.m=m;$('gV').textContent=m==='karta'?'Hodaj':'Odozgo';if(m!=='hod'){HO.on=false;$('pal').hidden=true}}
 $('gV').onclick=()=>{$('gV').blur();if(tool==='t')setTool('r');pogled(V.m==='karta'?'hod':'karta')};
 // hodanje: zidovi, debla, kućica i gomile su čvrsti
-const smije=(x,y)=>{if(x<-150||x>1230||y<-150||y>1620)return false;for(const w of WALLS)if(segD(x,y,w)<9)return false;if(x>HOUSE.x-5&&x<HOUSE.x+HOUSE.w+5&&y>HOUSE.y-5&&y<HOUSE.y+HOUSE.h+5){if(!(x>HOUSE.x+7&&x<HOUSE.x+HOUSE.w-7&&y>HOUSE.y+7&&y<HOUSE.y+HOUSE.h-7)&&!(Math.abs(x-KUC.vx)<4&&y>KUC.y))return false;if(Math.abs(x-KUC.x)<40&&Math.abs(y-KUC.y)<16)return false}for(const[a,b,r]of ROUND)if(Math.hypot(x-a,y-b)<r+2)return false;for(const[a,b,A,B]of GOM)if(((x-a)/(A+3))**2+((y-b)/(B+3))**2<1)return false;for(const t of ASSETS.trees)if(Math.hypot(x-t.x,y-t.y)<8)return false;return Math.hypot(x-G.tractor.x,y-G.tractor.y)>24};
+const smije=(x,y)=>{if(x<-150||x>1230||y<-150||y>1620)return false;for(const w of WALLS)if(segD(x,y,w)<9)return false;if(x>HOUSE.x-5&&x<HOUSE.x+HOUSE.w+5&&y>HOUSE.y-5&&y<HOUSE.y+HOUSE.h+5){if(!(x>HOUSE.x+7&&x<HOUSE.x+HOUSE.w-7&&y>HOUSE.y+7&&y<HOUSE.y+HOUSE.h-7)&&!(Math.abs(x-KUC.vx)<4&&y<KUC.y))return false;if(Math.abs(x-KUC.x)<40&&Math.abs(y-KUC.y)<16)return false}for(const[a,b,r]of ROUND)if(Math.hypot(x-a,y-b)<r+2)return false;for(const[a,b,A,B]of GOM)if(((x-a)/(A+3))**2+((y-b)/(B+3))**2<1)return false;for(const t of ASSETS.trees)if(Math.hypot(x-t.x,y-t.y)<8)return false;return Math.hypot(x-G.tractor.x,y-G.tractor.y)>24};
 const HO={on:false,x:0,y:0,beri:false},tip=new Set;
 function hodaj(dt){let x=HO.on?HO.x:0,y=HO.on?HO.y:0;const t=(a,b)=>tip.has(a)||tip.has(b);x+=(t('d','ArrowRight')?1:0)-(t('a','ArrowLeft')?1:0);y+=(t('s','ArrowDown')?1:0)-(t('w','ArrowUp')?1:0);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
   const v=(tip.has('shift')?6.5:3.6)*dt,c=Math.cos(V.hyaw),s=Math.sin(V.hyaw),dx=(x*c-y*s)*v,dz=(x*s+y*c)*v;const dalje=(X,Z)=>smije(kX(X),kY(Z))||!smije(kX(V.hx),kY(V.hz));
@@ -1296,7 +1296,7 @@ function mojaBerba(dt){if(!(HO.beri||V.m==='hod'&&tip.has(' '))||!AK||!AK.d||G.b
 
 /* ---------- izbornici: kao u programima na računalu ---------- */
 let stanje=false;const MEN={igra:()=>[['Pauza',()=>$('bPause').click(),paused],['Brzina',[1,2,3,4].map(n=>[n+'×',()=>{speed=n-1||4;if(n===1)speed=4;$('bSpeed').click()},speed===n])],0,['Upute',()=>{if(igra()){TUT={k:1};tutShow()}}],['Glavni izbornik',izadi]],
- pogled:()=>[['Odozgo',()=>{if(tool==='t')setTool('r');pogled('karta')},V.m==='karta'],['Hodaj',()=>{if(tool==='t')setTool('r');pogled('hod')},V.m==='hod'],['Iza traktora',()=>pogled('traktor'),V.m==='traktor'],0,['Pokaži polje',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri()}],['Pokaži kućicu',()=>{if(tool==='t')setTool('r');pogled('karta');Object.assign(V,{x:mX(KUC.x),z:mZ(KUC.y),d:SW<SH?13:11,pit:.98,yaw:0})}],['Pokaži cijelu njivu',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri(1)}]],
+ pogled:()=>[['Odozgo',()=>{if(tool==='t')setTool('r');pogled('karta')},V.m==='karta'],['Hodaj',()=>{if(tool==='t')setTool('r');pogled('hod')},V.m==='hod'],['Iza traktora',()=>pogled('traktor'),V.m==='traktor'],0,['Pokaži polje',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri()}],['Pokaži kućicu',()=>{if(tool==='t')setTool('r');pogled('karta');Object.assign(V,{x:mX(KUC.x),z:mZ(KUC.y),d:SW<SH?13:11,pit:.98,yaw:Math.PI})}],['Pokaži cijelu njivu',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri(1)}]],
  prikaz:()=>[['Što govore',()=>{TXTON=!TXTON;pamti('berba-tekst',TXTON?'1':'0')},TXTON],['Imena',()=>{imena=!imena;pamti('berba-3d-imena',imena?'1':'0')},imena],['Stanje berbe',()=>{stanje=!stanje;$('stats').hidden=!stanje},stanje],0,['Kvaliteta',['Lijepo','Brzo'].map(k=>[k,()=>{kval=k;pamti('berba-3d-kval',k);primijeni();mjeri()},kval===k])]]};
 function primijeni(){const b=kval==='Brzo';sun.shadow.mapSize.setScalar(b?1024:2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}lisM.forEach(m=>m.castShadow=!b);kominM.lako(b);sjP=0}
 function zatvori(){document.querySelectorAll('.izb').forEach(e=>e.remove());document.querySelectorAll('#bar [data-m]').forEach(b=>b.setAttribute('aria-expanded','false'))}
