@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hr"><head><meta charset="utf-8">
-<title>Prva njiva 3D v11.2</title>
+<title>Prva njiva 3D v11.3</title>
 <meta name="claude:search" content="Igra berbe maslina u 3D: maslinik sa suhozidom, kućicom, traktorom i obitelji berača. Biraš red kojim se beru masline, voziš traktor, kupiš kašete i hodaš kroz njivu. 3D verzija igre Prva njiva, berba maslina, strategija i šetnja.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
@@ -103,7 +103,7 @@ body.menu :is(#bar,#hud,#tools,#side,#toast,#lab,#pal,#joy){display:none!importa
 <div id="info" hidden><div class="card" role="dialog" aria-modal="true" aria-label="O aplikaciji">
   <button class="x" id="iClose" aria-label="Zatvori">✕</button>
   <p style="font-family:var(--display);font-size:22px;margin-top:0">Prva njiva 3D</p>
-  <p>verzija 11.2 · 25. 12. 2026.</p>
+  <p>verzija 11.3 · 25. 12. 2026.</p>
   <p>Autor: Toni Lončar · kontakt: TLaplikacije@gmail.com</p>
   <p>Licenca: CC BY-NC</p>
   <p>Izrađeno uz pomoć AI alata (Claude)</p>
@@ -721,15 +721,13 @@ const hm=m=>Math.floor(m/60)+':'+String(Math.floor(m%60)).padStart(2,'0');
 const MJ=14,mX=x=>(x-540)/MJ,mZ=y=>(y-735)/MJ,kX=X=>X*MJ+540,kY=Z=>Z*MJ+735;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),glat=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},mij=(a,b,t)=>a+(b-a)*t;
 let sjeme=7;const sl=(a=0,b=1)=>{sjeme=(sjeme*16807)%2147483647;return a+(b-a)*(sjeme/2147483647)};
-const MORE=-13;
 const sum2=(x,z)=>Math.sin(x*.031+1.3)*Math.cos(z*.027)+.5*Math.sin(x*.071+z*.053)+.25*Math.sin(x*.15-z*.13+2);
 function visM(X,Z){ // visina tla u metrima
   let h=3.4-Z*.068+.16*Math.sin(X*.16+1)*Math.sin(Z*.13)+.9*(1-glat(-14,-9,Z+X*.03));
   const p=glat(26,12,Math.hypot((X-11)*.8,Z+6.5));h=mij(h,3.9,p); // ravno oko kućice
-  const S=Math.max(0,Z-56),N=Math.max(0,-54-Z),A=Math.max(0,-46-X),I=Math.max(0,X-50);
-  h-=glat(0,150,S)*30+glat(0,190,A)*24;
-  h+=(N*.2+I*.16)*(1+.28*sum2(X*.28,Z*.28))*glat(260,40,S)*(1-.25*glat(80,400,N+I));
-  return h+sum2(X,Z)*glat(4,70,Math.max(S,N,A,I))*glat(330,110,Math.max(S,N,A,I))*3.2}
+  const q=Math.max(0,Math.hypot(X*1.15,Z)-62); // blaga brda i dolina prema karti
+  h+=sum2(X*.34,Z*.34)*glat(0,190,q)*6.5+sum2(X,Z)*glat(4,50,q)*glat(170,60,q)*.8;
+  return h+glat(260,1000,q)*(75+38*Math.sin(Math.atan2(Z,X)*3+1)+22*Math.sin(Math.atan2(Z,X)*7))}
 const vis_=(x,y)=>visM(mX(x),mZ(y));
 
 /* ---------- scena, nebo, svjetlo ---------- */
@@ -780,12 +778,30 @@ const platno=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.heig
 const tekst=(c,sr=true)=>{const t=new T.CanvasTexture(c);if(sr)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 
 /* ---------- tlo ---------- */
-const CESTA=[[1240,-300],[1130,-20],[1080,90],[1046,180],[1005,302],[925,458],[864,572],[860,752],[904,866],[968,1030],[937,1209],[790,1364],[613,1481],[470,1560],[330,1760]];
+/* okolica prema karti: ručno precrtane krčevine, putevi i cesta; ostalo je šuma */
+const sK=(x,y)=>[613+(x-600)*3.4,1481+(y-1365)*3.09];
+const CESTA=[...[[720,-50],[830,100],[890,270],[905,380],[905,450],[950,520],[940,610],[870,710],[830,810],[745,880]].map(q=>sK(...q)),[1080,90],[1046,180],[1005,302],[925,458],[864,572],[860,752],[904,866],[968,1030],[937,1209],[790,1364],[620,1490],...[[625,1430],[720,1530],[780,1660],[840,1790],[900,1895],[1000,2100]].map(q=>sK(...q))];
+const KRC=[['m',[[300,390],[470,380],[500,470],[570,540],[600,700],[605,870],[560,900],[455,890],[445,730],[395,620],[395,560],[340,470]]],
+ ['m',[[0,960],[90,920],[130,990],[190,1010],[240,960],[270,1020],[315,1110],[300,1170],[200,1110],[90,1060],[0,1090]]],
+ ['m',[[375,980],[410,960],[455,980],[470,1180],[500,1270],[590,1400],[600,1440],[540,1370],[440,1270],[350,1195],[370,1110]]],
+ ['m',[[905,700],[960,640],[985,720],[960,800],[955,1000],[760,1010],[740,960],[750,900],[860,810]]],['m',[[960,500],[1080,440],[1080,690],[1000,720],[960,640]]],
+ ['m',[[690,1110],[760,1080],[790,1180],[830,1300],[860,1480],[800,1545],[730,1530],[620,1400],[690,1250],[715,1180]]],
+ ['s',[[0,1290],[40,1310],[180,1420],[220,1510],[180,1480],[60,1380],[0,1330]]],['s',[[320,1600],[360,1580],[480,1700],[570,1840],[600,1890],[540,1890],[470,1760]]],['s',[[960,740],[1010,730],[1030,1000],[1010,1120],[960,1100]]],
+ ['r',[[900,1250],[1080,1050],[1080,1900],[880,1730],[880,1560],[870,1400]]],['m',[[0,420],[50,440],[60,520],[0,530]]],['m',[[520,250],[760,110],[850,110],[880,300],[900,380],[860,370],[700,300]]]].map(([t,p])=>({t,p:p.map(q=>sK(...q))}));
+const DZEP=[[400,615],[440,625],[495,700],[480,725],[440,690]].map(q=>sK(...q));
+const PUT=[[[310,400],[385,540],[395,620],[450,740],[455,890]],[[0,1010],[110,1060],[290,1170],[440,1270],[545,1370],[605,1440]],[[0,1400],[80,1470],[250,1590],[420,1730],[520,1770]],[[740,1000],[960,1010]]].map(L=>L.map(q=>sK(...q)));
+const krcNa=(x,y)=>{if(inPolyG(x,y,DZEP))return null;for(const k of KRC)if(inPolyG(x,y,k.p))return k;return null};
+const crtaO=(g,p,b,l)=>{g.strokeStyle=b;g.lineWidth=l;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()};
+function crtajOkolicu(g,X,Y,W_,H_){const mr=(n,cs,a0,b0,al,x,y,w,h)=>{for(let i=0;i<n;i++){g.globalAlpha=sl(al*.35,al);g.fillStyle=cs[Math.floor(sl(0,cs.length))];g.beginPath();g.ellipse(x+sl()*w,y+sl()*h,sl(a0,b0),sl(a0,b0)*.8,sl(0,3),0,7);g.fill()}g.globalAlpha=1};
+  g.fillStyle='#3d4c2c';g.fillRect(X,Y,W_,H_);mr(Math.round(W_*H_/2600),['#2f3f24','#4a5b33','#57673a','#36472a','#66703f'],14,44,.6,X,Y,W_,H_);
+  for(const k of KRC){g.save();g.beginPath();k.p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();const b=k.t==='s'?['#8b6a56','#7a5c4b','#9c7a64']:k.t==='r'?['#9d9068','#87804f','#b0a17c']:['#bda883','#ad9671','#cdbb98','#a8986a'];g.lineWidth=26;g.strokeStyle='#6b6a42';g.stroke();g.fillStyle=b[0];g.fill();g.clip();const xs=k.p.map(q=>q[0]),ys=k.p.map(q=>q[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;mr(Math.round(w*h/2400),b,8,60,.45,x,y,w,h);mr(Math.round(w*h/9000),['#87894f','#7a8048'],8,34,.4,x,y,w,h);g.restore()}
+  g.fillStyle='#3d4c2c';g.beginPath();DZEP.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.fill();
+  for(const p of PUT){crtaO(g,p,'#8f8260',34);crtaO(g,p,'#cbb994',24)}crtaO(g,CESTA,'#83794f',56);crtaO(g,CESTA,'#b9aa85',44)}
 const TX={x:-280,y:-280,w:1780,h:2040};
-const tloC=platno(1787,2048,(g,w,h)=>{const s=h/TX.h;sjeme=11;g.fillStyle='#59653a';g.fillRect(0,0,w,h);g.scale(s,s);g.translate(-TX.x,-TX.y);
+const tloC=platno(1787,2048,(g,w,h)=>{const s=h/TX.h;sjeme=11;g.scale(s,s);g.translate(-TX.x,-TX.y);
   const mrlja=(n,cs,r0,r1,a,x0=TX.x,y0=TX.y,ww=TX.w,hh=TX.h)=>{for(let i=0;i<n;i++){g.globalAlpha=sl(a*.3,a);g.fillStyle=cs[Math.floor(sl(0,cs.length))];g.beginPath();g.ellipse(x0+sl()*ww,y0+sl()*hh,sl(r0,r1),sl(r0,r1)*.7,sl(0,3),0,7);g.fill()}g.globalAlpha=1};
   const put=p=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath()};
-  mrlja(1500,['#465230','#6e7343','#7f7a4d','#3f4c2c','#8a7f55'],8,46,.5);
+  crtajOkolicu(g,TX.x,TX.y,TX.w,TX.h);
   g.save();put(FENCE);g.clip();g.fillStyle='#a9714c';g.fillRect(0,0,1080,1470);
   mrlja(420,['#94603f','#bb835c','#9f6847','#c69470','#86573a'],8,60,.35,0,500,1080,980);mrlja(150,['#7f8a45','#929350','#6c7c3c'],14,60,.34,0,560,1080,900);mrlja(700,['#7f8a45','#9b9a55'],2,9,.5,0,560,1080,900);
   g.save();put([[195,70],[420,45],[700,60],[1040,100],[975,300],[880,470],[842,590],[515,548],[166,600],[175,330]]);g.clip();g.fillStyle='#c4975a';g.fillRect(0,0,1080,700);mrlja(300,['#b58548','#d3aa6e','#ab7c45','#d9b57c'],8,70,.35,0,0,1080,700);
@@ -799,26 +815,18 @@ const tloC=platno(1787,2048,(g,w,h)=>{const s=h/TX.h;sjeme=11;g.fillStyle='#5965
   mrlja(1800,['#d8ccab','#a4956f','#8f8160'],1,4,.5,560,-280,700,2040);
   // sjena u krošnji: opalo lišće i tamnija zemlja
   for(const t of ASSETS.trees){const q=g.createRadialGradient(t.x,t.y,2,t.x,t.y,t.r*1.25);q.addColorStop(0,'#4a3a2288');q.addColorStop(1,'#4a3a2200');g.fillStyle=q;g.beginPath();g.arc(t.x,t.y,t.r*1.25,0,7);g.fill()}});
+const okoC=platno(2048,2048,g=>{sjeme=12;const s=2048/9800;g.scale(s,s);g.translate(4900-540,4900-735);crtajOkolicu(g,-4360,-4165,9800,9800)});
 const zrno=platno(256,256,(g,w,h)=>{const d=g.createImageData(w,h);sjeme=5;for(let i=0;i<w*h;i++){const v=128+sl(-26,26);d.data.set([v,v,v,255],i*4)}g.putImageData(d,0,0);for(let i=0;i<420;i++){g.globalAlpha=.55;g.fillStyle=sl()<.55?'#4c4c4c':'#c4c4c4';const x=sl(0,w),y=sl(0,h),r=sl(.8,4);for(const a of[-w,0,w])for(const b of[-h,0,h]){g.beginPath();g.ellipse(x+a,y+b,r,r*.6,i,0,7);g.fill()}}});
 {const n=170,ps=[],ix=[],os=t=>{const u=t*2-1,a=Math.abs(u);return Math.sign(u)*(a<.62?a/.62*66:66+((a-.62)/.38)**2.2*1100)};
   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const X=os(i/n),Z=os(j/n);ps.push(X,visM(X,Z),Z);if(i<n&&j<n){const a=j*(n+1)+i;ix.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}}
   const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(ps,3));g.setIndex(ix);g.computeVertexNormals();
-  const m=new T.MeshLambertMaterial,tz=tekst(zrno,false);tz.wrapS=tz.wrapT=T.RepeatWrapping;const tt=tekst(tloC);
-  m.onBeforeCompile=s=>{s.uniforms.uA={value:tt};s.uniforms.uZ={value:tz};s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;');
-   s.fragmentShader='uniform sampler2D uA,uZ;varying vec3 vP;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec2 k=vP.xz*${MJ}.+vec2(540.,735.);vec2 u=(k-vec2(${TX.x}.,${TX.y}.))/vec2(${TX.w}.,${TX.h}.);u.y=1.-u.y;
+  const m=new T.MeshLambertMaterial,tz=tekst(zrno,false);tz.wrapS=tz.wrapT=T.RepeatWrapping;const tt=tekst(tloC),tf=tekst(okoC);tf.wrapS=tf.wrapT=T.MirroredRepeatWrapping;
+  m.onBeforeCompile=s=>{s.uniforms.uA={value:tt};s.uniforms.uF={value:tf};s.uniforms.uZ={value:tz};s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;');
+   s.fragmentShader='uniform sampler2D uA,uZ,uF;varying vec3 vP;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec2 k=vP.xz*${MJ}.+vec2(540.,735.);vec2 u=(k-vec2(${TX.x}.,${TX.y}.))/vec2(${TX.w}.,${TX.h}.);u.y=1.-u.y;
    float z1=texture2D(uZ,vP.xz*.55).r,z2=texture2D(uZ,vP.zx*.021+.3).r,z3=texture2D(uZ,vP.xz*.006).r;
-   vec3 da=mix(vec3(.10,.135,.045),vec3(.2,.195,.085),clamp((z2+z3)*2.4-1.9,0.,1.));da=mix(da,vec3(.42,.38,.29),smoothstep(1.6,.2,vP.y-(${MORE}.)));
+   vec2 uf=vP.xz/700.+.5;uf.y=1.-uf.y;vec3 da=texture2D(uF,uf).rgb*(.72+z3*.55);
    vec2 e=min(u,1.-u);float in_=smoothstep(0.,.07,min(e.x,e.y));diffuseColor.rgb=mix(da,texture2D(uA,clamp(u,0.,1.)).rgb,in_)*(.45+z1*1.1)*(.8+z2*.4);`)};
   me(g,m,false)}
-// more i otoci
-{const m=new T.ShaderMaterial({fog:false,uniforms:{...nU,t:uT,k:uK},vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
-  fragmentShader:`uniform vec3 g,o,s,c,k;uniform float t;varying vec3 p;void main(){vec3 d=k-p;float L=length(d);d/=L;float a=min(1.,60./L)*.08+.012;vec2 q=p.xz;vec3 n=normalize(vec3(a*(sin(q.x*.31+t)+sin(q.y*.57+q.x*.2-t*1.3)+sin(q.x*1.3+t*2.)),1.,a*(sin(q.y*.37+t*1.1)+cos(q.x*.41-q.y*.23+t)+sin(q.y*1.7-t*2.))));
-  float f=.06+.94*pow(1.-max(dot(n,d),0.),4.);vec3 b=mix(vec3(.015,.12,.19),mix(o,g,.35),clamp(f,0.,1.));b+=c*pow(max(dot(reflect(-d,n),s),0.),90.)*.9;b=mix(b,o,1.-exp(-L*L*.0000002));gl_FragColor=vec4(b,1.);
-  #include <colorspace_fragment>
-  }`});const x=new T.Mesh(new T.CircleGeometry(3000,48),m);x.rotation.x=-Math.PI/2;x.position.y=MORE;S.add(x);
- sjeme=21;for(const[X,Z,r,h]of[[-420,760,260,70],[180,900,330,95],[-900,380,300,110],[-1250,-100,360,150],[640,1250,420,120]]){const g=new T.SphereGeometry(1,40,14,0,7,0,1.57),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),q=1+.18*Math.sin(a*3+r)+.1*Math.sin(a*7+h);p.setXYZ(i,p.getX(i)*r*q*1.5,(p.getY(i)**1.6)*h*(1+.2*Math.sin(p.getX(i)*9+r)),p.getZ(i)*r*q*.6)}g.computeVertexNormals();
-  const o=me(g,new T.MeshLambertMaterial({color:'#5d6b45'}),false);o.position.set(X,MORE-1,Z);o.receiveShadow=false}}
-
 /* ---------- kamen: suhozid, gomile, kamenje ---------- */
 const kamG=(()=>{const g=new T.IcosahedronGeometry(1,0),p=g.attributes.position;sjeme=3;const m={};for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join(),q=m[k]||=[sl(.8,1.2),sl(.75,1.1),sl(.8,1.2)];p.setXYZ(i,p.getX(i)*q[0],p.getY(i)*q[1],p.getZ(i)*q[2])}g.computeVertexNormals();return g})();
 const BLIZU=`#include <alphatest_fragment>\nfloat bz=vViewPosition.z;if(bz<uBl&&fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.99,78.23)))*43758.5)>smoothstep(uBl*.45,uBl,bz))discard;`;
@@ -858,13 +866,29 @@ const OBL=[0,1,2].map(v=>{sjeme=101+v*17;const G_=[],L=[],n=4+(v%2),kora=()=>['#
   L.push([0,2.95,0,1.05],[sl(-.4,.4),2.35,sl(-.4,.4),1.1]);
   const O=[];for(let i=0;i<130;i++){const l=L[i%L.length],f=sl(0,6.283),y=sl(-.75,.75),q=Math.sqrt(1-y*y);O.push([l[0]+Math.cos(f)*q*l[3]*1.04,l[1]+y*l[3]*.84,l[2]+Math.sin(f)*q*l[3]*1.04])}
   return {deb:spoj(G_),L,jez:jezgra(L,'#5d6b45',.7),lis:listovi(L,980,.56,'#d2d8bd','#ffffff'),O}});
+const TOC=(()=>{const k=platno(256,256,(g,w,h)=>{sjeme=15;g.fillStyle='#8d8371';g.fillRect(0,0,w,h);for(let r=0;r<9;r++){let x=-sl(0,30);while(x<w){const l=sl(24,56);g.fillStyle=['#d8d0bd','#c5bba5','#e2dccb','#b6ab95'][Math.floor(sl(0,4))];g.beginPath();g.roundRect(x+1.5,r*28.5+1.5,l-3,25.5,6);g.fill();x+=l}}}),t=tekst(k);t.wrapS=t.wrapT=T.RepeatWrapping;return t})();
+const kominM={};
 /* okolna makija, čempresi, česmina uz kućicu */
-{sjeme=77;const blok=[0,1].map(v=>{const L=[[0,.75,0,.8,.72],[.6,.6,.2,.55],[-.5,.65,.35,.6],[.05,.6,-.6,.55]];return{l:listovi(L,56,.75,v?'#e9e2b8':'#cfe0b0','#ffffff'),j:jezgra(L,v?'#3f4a26':'#2f4022',.86,0)}}),
-   N=560,Lm=blok.map(b=>ins(b.l,makM,N)),Jm=blok.map(b=>ins(b.j,jezMt,N,true)),cl_=[];
-  const uC=(x,y)=>{for(let i=0;i<CESTA.length-1;i++)if(segD(x,y,[...CESTA[i],...CESTA[i+1]])<46)return true;return false};
+{sjeme=77;const blok=[0,1].map(v=>{const L=[[0,.75,0,.8,.72],[.6,.6,.2,.55],[-.5,.65,.35,.6],[.05,.6,-.6,.55]];return{l:listovi(L,56,.75,v?'#dfe0b4':'#c3d6a6','#ffffff'),j:jezgra(L,v?'#3f4a26':'#2b3b20',.86,0)}}),
+   Lm=blok.map(b=>ins(b.l,makM,420)),Jm=blok.map(b=>ins(b.j,jezMt,420,true));
+  const naC=(x,y,d)=>{for(const[P,w]of[[CESTA,46],...PUT.map(p=>[p,30])])for(let i=0;i<P.length-1;i++)if(segD(x,y,[...P[i],...P[i+1]])<w+d)return true;return false};
   const zuF=(x,y)=>Math.min(...FENCE.map((a,i)=>segD(x,y,[...a,...FENCE[(i+1)%FENCE.length]])));
-  for(let i=0;i<4200&&Lm[0].count+Lm[1].count<900;i++){const a=sl(0,6.283),d=430+sl()**1.7*1900,x=520+Math.cos(a)*d*.9,y=740+Math.sin(a)*d*1.15;if(inPolyG(x,y,FENCE)||uC(x,y))continue;const f=zuF(x,y);if(f<34)continue;const X=mX(x),Z=mZ(y),h=visM(X,Z);if(h<MORE+1.5)continue;
-    const s=f<120?sl(.8,1.7):sl(1.4,3.2),v=sl()<.35?1:0,b=[Lm[v],Jm[v]],r=sl(0,6);if(cl_.some(c=>(c[0]-X)**2+(c[1]-Z)**2<(c[2]+s)**2*.36))continue;cl_.push([X,Z,s]);const t=c4.setRGB(sl(.8,1.1),sl(.85,1.1),sl(.7,1)).clone();for(const m of b)m.setColorAt(stavi(m,X,h-.15,Z,r,s,s*sl(.85,1.25),s),t)}
+  // krošnje šume izdaleka: meka kupola s točkastom teksturom lišća
+  const kt=tekst(platno(128,128,g=>{sjeme=23;g.fillStyle='#8f9a7c';g.fillRect(0,0,128,128);for(let i=0;i<900;i++){g.globalAlpha=.75;g.fillStyle=['#5b6a48','#c3cfa6','#75845d','#eef2d6','#48573a'][i%5];g.beginPath();g.ellipse(sl(0,128),sl(0,128),sl(2,6),sl(1,3),sl(0,3),0,7);g.fill()}}));kt.wrapS=kt.wrapT=T.RepeatWrapping;
+  const sumM=new T.MeshLambertMaterial({map:kt});sumM.onBeforeCompile=q=>{q.uniforms.uBl=uBl;q.fragmentShader='uniform float uBl;\n'+q.fragmentShader.replace('#include <alphatest_fragment>',BLIZU)};
+  const kup=(L)=>mergeGeometries(L.map(([x,y,z,r_,h_])=>{const g=new T.SphereGeometry(1,7,3,0,6.284,0,2.15),p=g.attributes.position;for(let i=0;i<p.count;i++){const f=1+.13*Math.sin(p.getX(i)*5+p.getZ(i)*4+x*9);p.setXYZ(i,p.getX(i)*f,p.getY(i),p.getZ(i)*f)}g.scale(r_,h_,r_).translate(x,y,z);const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*3,u.getY(i)*2);return g}));
+  const sumI=ins(kup([[0,.55,0,1,.75]]),sumM,6400),masI=ins(kup([[0,1.6,0,.88,.85],[.6,1.35,.3,.62,.62],[-.55,1.45,-.3,.66,.64]]),sumM,900,true),debI=ins(spoj([cijev([0,-.3,0],[.06,1.2,0],.17,.11,'#6d624d',6)]),VM,900);
+  const bl_=[Lm,Jm];let br=0;const KOR=58;
+  for(let gy=-2850;gy<3300;gy+=KOR)for(let gx=-1650;gx<2500;gx+=KOR){const x=gx+sl(-24,24),y=gy+sl(-24,24);if(inPolyG(x,y,FENCE))continue;const f=zuF(x,y);if(f<36||naC(x,y,8)||krcNa(x,y))continue;const X=mX(x),Z=mZ(y),h=visM(X,Z),bz=f<330&&br<830&&sl()<.8;
+    if(bz){const v=sl()<.35?1:0,q=f<90?sl(1,1.7):sl(1.9,3),ry=sl(0,6),c=c4.setRGB(sl(.75,1.05),sl(.8,1.08),sl(.7,.95)).clone();if(Lm[v].count<420){br++;for(const m of[Lm[v],Jm[v]])m.setColorAt(stavi(m,X,h-.2,Z,ry,q,q*sl(.95,1.35),q),c);continue}}
+    if(sumI.count<6400){const q=f<90?sl(1.1,1.6):sl(2.2,3.5),t=sl(.55,1);sumI.setColorAt(stavi(sumI,X,h-.3,Z,sl(0,6),q,q*sl(.9,1.5),q),c4.setRGB(.24*t+.03,.33*t+.03,.14*t+.02))}}
+  kominM.lako=b=>{for(const m of Lm)m.visible=!b;masI.castShadow=!b};
+  // maslinici u krčevinama
+  for(let gy=-2850;gy<3300;gy+=80)for(let gx=-1650;gx<2500;gx+=80){const x=gx+sl(-13,13),y=gy+sl(-13,13),k=krcNa(x,y);if(!k||inPolyG(x,y,FENCE)||zuF(x,y)<40||naC(x,y,14)||masI.count>=900)continue;if(k.t!=='m'&&sl()>(k.t==='r'?.55:.2))continue;const X=mX(x),Z=mZ(y),h=visM(X,Z),q=sl(1.15,1.7),t=sl(.8,1.1),a=sl(0,6);
+    masI.setColorAt(stavi(masI,X,h,Z,a,q),k.t==='r'&&sl()<.5?c4.setRGB(.2*t,.27*t,.12*t):c4.setRGB(.5*t,.54*t,.39*t));stavi(debI,X,h,Z,a,q)}
+  // suhozidi uz rubove krčevina
+  {const Z_=[];for(const k of KRC)if(k.t==='m')for(let i=0;i<k.p.length;i++){const a=k.p[i],b=k.p[(i+1)%k.p.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(l/34);if(sl()<.2)continue;for(let j=0;j<n;j++){const x0=mij(a[0],b[0],j/n),y0=mij(a[1],b[1],j/n),x1=mij(a[0],b[0],(j+1)/n),y1=mij(a[1],b[1],(j+1)/n),x=(x0+x1)/2,y=(y0+y1)/2;if(inPolyG(x,y,FENCE)||zuF(x,y)<24||naC(x,y,4)||sl()<.06)continue;const L_=l/n/MJ+.08,w=new T.BoxGeometry(L_,1.1,.6),u=w.attributes.uv,p=w.attributes.position,h0=vis_(x0,y0),h1=vis_(x1,y1);for(let q=0;q<u.count;q++){const X=p.getX(q);u.setXY(q,(X+j*L_)/2.4,p.getY(q)/2.2);p.setY(q,p.getY(q)+mij(h0,h1,X/L_+.5)+sl(-.05,.05))}w.rotateY(-Math.atan2(y1-y0,x1-x0)).translate(mX(x),.2,mZ(y));Z_.push(w)}}
+   me(mergeGeometries(Z_),new T.MeshLambertMaterial({map:TOC,color:'#d9d2c2'}),false)}
   const cp=[[0,2.6,0,.52,2.6],[0,1.4,0,.6,1.4]],cs=ins(listovi(cp,150,.6,'#9fb58a','#d5e0bb'),makM,24),cj=ins(jezgra(cp,'#263a22',.88),jezMt,24,true);
   for(const[x,y,s]of[[905,560,1],[915,600,1.15],[912,640,.95],[1075,-20,1.3],[1130,250,1.2],[1010,950,1.2],[1040,1080,1],[640,1530,1.2],[110,480,1.1],[40,640,1.3],[60,1130,1],[330,-20,1.2],[560,-60,1]])for(const m of[cs,cj])stavi(m,mX(x),vis_(x,y)-.2,mZ(y),x,s*1.1,s*1.25,s*1.1);
   // česmina (crnika) uz kućicu
@@ -874,8 +898,7 @@ const OBL=[0,1,2].map(v=>{sjeme=101+v*17;const G_=[],L=[],n=4+(v%2),kora=()=>['#
   const tR=ins(tg,tm,2600);for(let i=0;i<9000&&tR.count<2600;i++){const x=sl(40,960),y=sl(560,1450);if(!inPolyG(x,y,FENCE)||inPolyG(x,y,PRIL)||Math.sin(x*.021)*Math.cos(y*.017)+sl(-.9,.9)<.1)continue;const s=sl(.6,1.4);stavi(tR,mX(x),vis_(x,y),mZ(y),sl(0,6),s)}}
 
 /* ---------- kućica, komin, stol, kolci ---------- */
-const TOC=(()=>{const k=platno(256,256,(g,w,h)=>{sjeme=15;g.fillStyle='#8d8371';g.fillRect(0,0,w,h);for(let r=0;r<9;r++){let x=-sl(0,30);while(x<w){const l=sl(24,56);g.fillStyle=['#d8d0bd','#c5bba5','#e2dccb','#b6ab95'][Math.floor(sl(0,4))];g.beginPath();g.roundRect(x+1.5,r*28.5+1.5,l-3,25.5,6);g.fill();x+=l}}}),t=tekst(k);t.wrapS=t.wrapT=T.RepeatWrapping;return t})();
-const kominM={},KU=KUC;{const w=HOUSE.w/MJ,d=HOUSE.h/MJ,h=2.5,db=.26,X=mX(HOUSE.x+HOUSE.w/2),Z=mZ(HOUSE.y+HOUSE.h/2),y=visM(X,Z),g=new T.Group,vX=mX(KU.vx)-X;g.position.set(X,y,Z);S.add(g);
+const KU=KUC;{const w=HOUSE.w/MJ,d=HOUSE.h/MJ,h=2.5,db=.26,X=mX(HOUSE.x+HOUSE.w/2),Z=mZ(HOUSE.y+HOUSE.h/2),y=visM(X,Z),g=new T.Group,vX=mX(KU.vx)-X;g.position.set(X,y,Z);S.add(g);
   const km=new T.MeshLambertMaterial({map:TOC}),zb=[],bi=[],zi=(W_,H_,D_,x,y_,z)=>{const q=new T.BoxGeometry(W_,H_,D_).translate(x,y_,z),p=q.attributes.position,n=q.attributes.normal,u=q.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(Math.abs(n.getX(i))>.5?p.getZ(i):p.getX(i))/2.4,(Math.abs(n.getY(i))>.5?p.getZ(i):p.getY(i))/2.4);zb.push(q)};
   // zidovi s pravim otvorom za vrata, iznutra bijela žbuka
   const v0=vX-.5,v1=vX+.5,hd=2.02,F=d/2-db/2,ib=(W_,H_,D_,x,y_,z)=>bi.push(kut(W_,H_,D_,'#efe8d8',x,y_,z));
@@ -1212,7 +1235,7 @@ function hodaj(dt){let x=HO.on?HO.x:0,y=HO.on?HO.y:0;const t=(a,b)=>tip.has(a)||
   if(dalje(V.hx+dx,V.hz+dz)){V.hx+=dx;V.hz+=dz}else if(dalje(V.hx+dx,V.hz))V.hx+=dx;else if(dalje(V.hx,V.hz+dz))V.hz+=dz;V.hod=(V.hod||0)+Math.hypot(dx,dz);V.kr=mek(V.kr||0,l>.1&&!TIHO?1:0,6,dt);V.hy=mek(V.hy,visM(V.hx,V.hz),14,dt)}
 const kP=new T.Vector3,kE=new T.Euler(0,0,0,'YXZ'),kQ=new T.Quaternion;
 function kamera(dt){if(document.body.classList.contains('menu')){const a=(TIHO?0:uT.value*.035)+.5;kP.set(-2+Math.sin(a)*40,visM(0,0)+19,4+Math.cos(a)*44);cam.position.copy(kP);cam.lookAt(-2,-2.5-(SW<SH?9:4),0);return}
-  uBl.value=V.m==='traktor'?9.5:2.6;let y,p;if(V.m==='karta'){V.x=cl(V.x,-60,60);V.z=cl(V.z,-62,66);V.d=cl(V.d,6,140);y=V.yaw;p=-V.pit;const h=visM(V.x,V.z)+1,c=Math.cos(V.pit)*V.d;kP.set(V.x-Math.sin(y)*c,h+Math.sin(V.pit)*V.d,V.z+Math.cos(y)*c);kP.y=Math.max(kP.y,visM(kP.x,kP.z)+1.4)}
+  uBl.value=V.m==='traktor'?9.5:2.6;let y,p;if(V.m==='karta'){V.x=cl(V.x,-75,75);V.z=cl(V.z,-80,80);V.d=cl(V.d,6,170);y=V.yaw;p=-V.pit;const h=visM(V.x,V.z)+1,c=Math.cos(V.pit)*V.d;kP.set(V.x-Math.sin(y)*c,h+Math.sin(V.pit)*V.d,V.z+Math.cos(y)*c);kP.y=Math.max(kP.y,visM(kP.x,kP.z)+1.4)}
   else if(V.m==='hod'){hodaj(dt);y=V.hyaw;p=V.hpit;kP.set(V.hx,V.hy+1.66+Math.sin(V.hod*4.4)*.028*V.kr,V.hz)}
   else{const tr=G.tractor;V.ky=krK(V.ky,tr.ang+Math.PI/2,2.2,dt);y=V.ky+V.ko;p=-.52;const X=TRK.position.x,Z=TRK.position.z,d=SW<SH?10.5:9.5;kP.set(X-Math.sin(y)*d,visM(X,Z)+7.6,Z+Math.cos(y)*d);kP.y=Math.max(kP.y,visM(kP.x,kP.z)+2)}
   kQ.setFromEuler(kE.set(p,-y,0));if(V.bl<1){V.bl=Math.min(1,V.bl+dt/.9);const e=glat(0,1,V.bl);cam.position.lerpVectors(V.bP,kP,e);cam.quaternion.slerpQuaternions(V.bQ,kQ,e)}else{cam.position.copy(kP);cam.quaternion.copy(kQ)}}
@@ -1275,7 +1298,7 @@ function mojaBerba(dt){if(!(HO.beri||V.m==='hod'&&tip.has(' '))||!AK||!AK.d||G.b
 let stanje=false;const MEN={igra:()=>[['Pauza',()=>$('bPause').click(),paused],['Brzina',[1,2,3,4].map(n=>[n+'×',()=>{speed=n-1||4;if(n===1)speed=4;$('bSpeed').click()},speed===n])],0,['Upute',()=>{if(igra()){TUT={k:1};tutShow()}}],['Glavni izbornik',izadi]],
  pogled:()=>[['Odozgo',()=>{if(tool==='t')setTool('r');pogled('karta')},V.m==='karta'],['Hodaj',()=>{if(tool==='t')setTool('r');pogled('hod')},V.m==='hod'],['Iza traktora',()=>pogled('traktor'),V.m==='traktor'],0,['Pokaži polje',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri()}],['Pokaži kućicu',()=>{if(tool==='t')setTool('r');pogled('karta');Object.assign(V,{x:mX(KUC.x),z:mZ(KUC.y),d:SW<SH?13:11,pit:.98,yaw:0})}],['Pokaži cijelu njivu',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri(1)}]],
  prikaz:()=>[['Što govore',()=>{TXTON=!TXTON;pamti('berba-tekst',TXTON?'1':'0')},TXTON],['Imena',()=>{imena=!imena;pamti('berba-3d-imena',imena?'1':'0')},imena],['Stanje berbe',()=>{stanje=!stanje;$('stats').hidden=!stanje},stanje],0,['Kvaliteta',['Lijepo','Brzo'].map(k=>[k,()=>{kval=k;pamti('berba-3d-kval',k);primijeni();mjeri()},kval===k])]]};
-function primijeni(){const b=kval==='Brzo';sun.shadow.mapSize.setScalar(b?1024:2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}lisM.forEach(m=>m.castShadow=!b);sjP=0}
+function primijeni(){const b=kval==='Brzo';sun.shadow.mapSize.setScalar(b?1024:2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}lisM.forEach(m=>m.castShadow=!b);kominM.lako(b);sjP=0}
 function zatvori(){document.querySelectorAll('.izb').forEach(e=>e.remove());document.querySelectorAll('#bar [data-m]').forEach(b=>b.setAttribute('aria-expanded','false'))}
 function otvori(L,x,y,pod){const m=mk('div','izb',document.body);m.setAttribute('role','menu');for(const s of L){if(!s){mk('hr','',m);continue}const b=mk('button',s[2]?'ck':'',m);b.textContent=s[0];b.setAttribute('role','menuitem');
     if(Array.isArray(s[1])){b.classList.add('sub');const o=()=>{m.querySelectorAll('.on').forEach(q=>q.classList.remove('on'));document.querySelectorAll('.pod').forEach(q=>q.remove());b.classList.add('on');const r=b.getBoundingClientRect();otvori(s[1],r.right,r.top,true)};b.onclick=o;b.onpointerenter=e=>{if(e.pointerType==='mouse')o()}}
