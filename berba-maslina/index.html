@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Prva njiva 3D v11.1</title>
+<meta name="claude:search" content="Igra berbe maslina u 3D: maslinik sa suhozidom, kućicom, traktorom i obitelji berača. Biraš red kojim se beru masline, voziš traktor, kupiš kašete i hodaš kroz njivu. 3D verzija igre Prva njiva, berba maslina, strategija i šetnja.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--panel:#fbf6ea;--ink:#2b281d;--muted:#6f654d;--line:#d3c49f;--y:#ffd23c;--clay:#b4532a;--display:'Alegreya',Georgia,serif;--ui:'Alegreya Sans',system-ui,sans-serif;color-scheme:light;
+ --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(10px,env(safe-area-inset-left,0px));--r:max(10px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#c9b48a;color:var(--ink);font:16px/1.4 var(--ui);-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:500 15px var(--ui);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#lab{position:fixed;inset:0;overflow:hidden;pointer-events:none}#lab>div{position:absolute;left:0;top:0}
+.bb{font-size:14px;background:#fffcf0f2;line-height:1.1;padding:4px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #0005}
+.nm{font-size:13px;font-weight:700;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap}
+.bd{min-width:26px;height:26px;border-radius:13px;font:700 16px/22px var(--ui);text-align:center;border:2px solid #5b4508;background:#f0c419;color:#3a2c05}
+.bd.p{background:#c8642a;border-color:#7a3510;color:#fff}
+.pb{width:46px;height:7px;background:#0008;border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--y)}
+#bar{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;padding:var(--t) var(--r) 0 calc(var(--l) - 6px);background:#fbf6eaf5}
+#bar button{border:0;background:none;min-height:44px;padding:0 11px;font-weight:700;font-size:16px;border-radius:0}
+#bar button[aria-expanded=true],#bar button.on{background:var(--ink);color:#fbf6ea}
+#bar span{flex:1}#bPause{min-width:44px}#bSpeed{white-space:nowrap}
+.izb{position:fixed;z-index:12;background:#fffdf6;min-width:170px;padding:4px 0;box-shadow:0 8px 28px #0007;max-height:80vh;overflow:auto}
+.izb button{display:flex;width:100%;align-items:center;gap:8px;min-height:44px;border:0;border-radius:0;background:none;text-align:left;font-size:16px;padding:0 12px;white-space:nowrap}
+.izb button::before{content:"";width:14px;flex:none}.izb button.ck::before{content:"✓"}.izb button.sub::after{content:'▸';margin-left:auto}
+.izb button:hover,.izb button.on{background:var(--y)}.izb hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+#hud{position:fixed;left:var(--l);top:calc(50px + var(--t));z-index:3;pointer-events:none;color:#fff;text-shadow:0 1px 5px #0009}
+#clock{font:700 46px/1 var(--display);font-variant-numeric:tabular-nums}#modeName{font-weight:700;font-size:16px}
+#stats{display:grid;gap:3px;margin-top:6px;justify-items:start}#stats .chip{background:#2b281dcc;border-radius:6px;padding:2px 8px;font-size:14px;display:flex;gap:8px;text-shadow:none}
+#toast{position:fixed;left:50%;top:calc(126px + var(--t));transform:translateX(-50%);z-index:4;background:#2f2b20f0;color:#fbf6ea;padding:9px 14px;border-radius:9px;font-size:15px;line-height:1.25;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}#toast.on{opacity:1}
+#tools{position:fixed;left:var(--l);right:var(--r);bottom:calc(28px + var(--b));z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:560px;margin:auto}
+.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;padding:3px;font-weight:700;line-height:1.1;box-shadow:0 2px 8px #0004;touch-action:none}
+.tb.on{background:var(--ink);color:#fbf6ea;border-color:var(--ink)}.ic{width:28px;height:21px;flex:none}.tb.on .ic circle[fill='none'],.tb.on .ic path{stroke:#e9e1cc}
+.hl{animation:hlp .8s ease-in-out infinite alternate}@keyframes hlp{from{box-shadow:0 0 0 0 #ffd23c00}to{box-shadow:0 0 0 5px #ffd23c}}
+#side{position:fixed;right:var(--r);bottom:calc(98px + var(--b));z-index:4;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#side button{min-height:48px;padding:0 16px;font-weight:700;font-size:16px;box-shadow:0 2px 8px #0004;touch-action:none}#ak{background:var(--y);border-color:#a88410}#ak.drz{background:var(--clay);color:#fff}
+#pal{position:fixed;width:116px;height:116px;border-radius:50%;border:2px solid #fffc;margin:-58px 0 0 -58px;background:#2b281d33;pointer-events:none;z-index:3}#pal i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#fffc}
+#joy{position:fixed;left:0;top:0;width:104px;height:104px;margin:-52px 0 0 -52px;z-index:8;border-radius:50%;background:#2b281d66;pointer-events:none}#joy svg{display:block;width:104px;height:104px}#joy i{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:#fff7e0eb;border:2px solid var(--ink)}
+#sig{position:fixed;right:var(--r);bottom:calc(4px + var(--b));z-index:9;display:flex;align-items:center;gap:6px;font-size:12px;color:#fff;text-shadow:0 0 4px #000b}
+#sig button{width:20px;height:20px;padding:0;border-radius:50%;font:italic 700 12px/1 Georgia,serif;color:#fff;background:#0005;border:1.5px solid #fff;position:relative}#sig button::after{content:"";position:absolute;inset:-9px}
+#tut{position:fixed;left:var(--l);right:var(--r);bottom:calc(98px + var(--b));margin:auto;max-width:520px;z-index:6;background:#fbf6eaf8;border-radius:12px;padding:12px 14px;box-shadow:0 4px 18px #0007;font-size:16px;line-height:1.35}
+#tut b{display:block;font:700 20px var(--display);margin-bottom:2px}#tut .tb2{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}#tut .tb2 button{min-height:44px;padding:0 18px}#tut .k{background:var(--ink);color:#fbf6ea}
+#tutX{position:fixed;right:var(--r);top:calc(54px + var(--t));z-index:6;border-radius:999px}
+body.tuton #side{display:none}
+#big{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.9);z-index:7;width:max-content;max-width:90%;text-align:center;font:700 30px/1.15 var(--display);color:#fff7e0;background:#2b281dd9;padding:16px 22px;border-radius:16px;opacity:0;pointer-events:none;transition:.35s}#big.on{opacity:1;transform:translate(-50%,-50%)}
+.ov{position:fixed;inset:0;z-index:7;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:14px}
+#endOv{background:#2b2012a6;align-items:center}
+.card{background:var(--panel);border-radius:14px;max-width:460px;width:100%;padding:18px;margin:auto}
+#startOv{padding:38vh 0 0}#startOv .card{max-width:640px;min-height:62vh;margin:0 auto;border-radius:16px 16px 0 0;padding:16px 16px 0;display:flex;flex-direction:column}
+#startOv h1{position:absolute;left:0;right:0;top:calc(9vh + var(--t));margin:0;text-align:center;color:#fff;font-size:60px;text-shadow:0 2px 14px #000a;pointer-events:none}
+.card h1,#startOv h1{font-family:var(--display);line-height:1}.card h1{font-size:30px;margin:0 0 4px}.card p{margin:6px 0}.card ul{margin:6px 0 10px;padding-left:18px;font-size:15px}
+.modes{display:grid;gap:8px;margin-top:10px}.modes button{padding:12px;font:700 20px var(--display);border-radius:10px;min-height:52px}.modes .go{background:var(--ink);color:#fbf6ea;border-color:var(--ink)}
+.gobar{position:sticky;bottom:0;background:var(--panel);padding:10px 0 calc(30px + var(--b));margin-top:auto}.gobar.both{grid-template-columns:1fr 1fr}.gobar.both button{font-size:17px;padding:8px 4px}
+summary{cursor:pointer;color:#4d652a;font-weight:700;padding:8px 0}
+.crewpick{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}.cph{display:flex;justify-content:space-between;gap:8px}.cph span,.cpn,.sm{font-size:14px;color:var(--muted)}
+.cpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(114px,1fr));gap:7px;margin-top:8px}
+.cpg label{display:flex;align-items:center;gap:5px;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px;min-height:44px;cursor:pointer}.cpg label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpg label.un span{font-style:italic}.cpg label.must{background:#ece4d0}.cpg input{width:17px;height:17px;accent-color:#56702f;flex:none;margin:0}.cpg img{width:28px;height:28px;image-rendering:pixelated;flex:none}
+.dayinfo b{font:700 24px var(--display);display:block}.ftw{overflow-x:auto}.ftw svg{display:block}
+table.et{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0;font-variant-numeric:tabular-nums}.et th{text-align:left;color:var(--muted)}.et th,.et td{padding:4px;border-bottom:1px solid #e6d9b8}
+h2.eh{font:700 21px var(--display);margin:12px 0 0}.big{font:700 44px/1 var(--display)}
+body.menu :is(#bar,#hud,#tools,#side,#toast,#lab,#pal,#joy){display:none!important}body.menu #sig{color:var(--muted);text-shadow:none;bottom:calc(6px + var(--b))}body.menu #sig button{color:var(--muted);border-color:var(--muted);background:none}
+@media(min-width:900px){body.menu #sig,body.menu #sig button{color:#fff;border-color:#fff;text-shadow:0 0 4px #000}}
+#info{position:fixed;inset:0;background:#0007;display:flex;z-index:20;padding:16px}#info .card{max-width:360px;position:relative}#info .x{position:absolute;right:10px;top:10px;min-width:44px;min-height:44px}
+#greska{position:fixed;inset:30% 20px auto;z-index:30;background:var(--panel);padding:16px;border-radius:10px;text-align:center}
+@media(orientation:landscape) and (max-height:520px){#startOv{padding-top:20vh}#startOv h1{font-size:34px;top:4vh}.tb{height:44px;flex-direction:row;gap:6px}#side,#tut{bottom:calc(82px + var(--b))}#toast{top:calc(52px + var(--t))}#clock{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.hl{animation:none;box-shadow:0 0 0 5px var(--y)}#big,#toast{transition:none}}
+</style></head><body class="menu">
+<canvas id="gl" role="img" aria-label="Trodimenzionalna njiva s maslinama"></canvas>
+<div id="lab"></div>
+<div id="bar"><button data-m="igra" aria-expanded="false">Igra</button><button data-m="pogled" aria-expanded="false">Pogled</button><button data-m="prikaz" aria-expanded="false">Prikaz</button><span></span><button id="bPause" aria-label="Pauza">❚❚</button><button id="bSpeed" aria-label="Brzina">▶▶ 1×</button></div>
+<div id="hud"><div id="clock">7:00</div><div id="modeName"></div><div id="stats" hidden></div></div>
+<div id="toast" aria-live="polite"></div>
+<div id="side"><button id="ak" hidden></button><button id="gV">Hodaj</button></div>
+<div id="tools" role="group" aria-label="Alat">
+      <button id="tR" class="tb on"><svg class="ic" viewBox="0 0 24 18" aria-hidden="true"><rect x="3" y="8" width="18" height="6" rx="1" fill="#3d9147" stroke="#2a6a32" stroke-width="1.5"/><path d="M7 8v6M11 8v6M15 8v6M19 8v6" stroke="rgba(170,230,170,.75)" stroke-width="1"/></svg>Postavi tende</button>
+      <button id="tT" class="tb"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#2b281d" stroke-width="12"/><circle cx="50" cy="50" r="38" fill="none" stroke="#c23a2a" stroke-width="6"/><path d="M50 42V14M43 54L20 66M57 54L80 66" stroke="#2b281d" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="50" r="11" fill="#c23a2a" stroke="#2b281d" stroke-width="4"/></svg>Vozi traktor</button>
+      <button id="bCollect" class="tb"><svg class="ic" viewBox="0 0 24 18" aria-hidden="true"><rect x="2" y="4" width="20" height="12" rx="1" fill="#3a7aa3" stroke="#22506e" stroke-width="2"/><path d="M5 8h14M5 12h14" stroke="#22506e" stroke-width="1.6"/><circle cx="8" cy="5.2" r="1.6" fill="#3a2536"/><circle cx="12" cy="4.8" r="1.6" fill="#6f8a3a"/><circle cx="16" cy="5.2" r="1.6" fill="#3a2536"/></svg>Skupi kašete</button>
+</div>
+<div id="pal" hidden><i></i></div>
+  <div id="joy" hidden role="slider" aria-label="Volan traktora"><svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#2b281d" stroke-width="10"/><circle cx="50" cy="50" r="38" fill="none" stroke="#e9e1cc" stroke-width="5"/><path d="M50 42V14M43 54L20 66M57 54L80 66" stroke="#2b281d" stroke-width="8" stroke-linecap="round"/><path d="M50 42V14M43 54L20 66M57 54L80 66" stroke="#e9e1cc" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="10" fill="#c23a2a" stroke="#2b281d" stroke-width="3"/></svg><i></i></div>
+<div id="tut" hidden></div><button id="tutX" hidden>Preskoči upute ✕</button><div id="big" aria-live="polite"></div>
+<div class="ov" id="startOv"><h1>Prva njiva</h1><div class="card"><div id="dayInfo" class="dayinfo"></div>
+<details><summary>Kako se igra</summary><ul>
+<li>Dodirni masline redom: trkači tamo nose tende. Malim maslinama gore treba 1 tenda, ostalima 2, a uz gomilu jedna više.</li>
+<li>Berači sami idu na postavljenu tendu, a masline padaju na nju. Kad nema tende, pričaju.</li>
+<li>Skupi kašete: Ive, Toni i Dario traktorom kupe pune kašete. Sami krenu samo u 15 h.</li>
+<li>Vozi traktor: pogled ide iza traktora. Povuci prstom za volan ili kratko dodirni mjesto. Parkiran nasred polja skraćuje put do tendi i kašeta.</li>
+<li>Pogled odozgo: jedan prst pomiče, dva prsta zumiraju, okreću i naginju. Mišem: kotačić i desna tipka.</li>
+<li>Hodaj: lijevi prst hoda, desni gleda. Uz maslinu s tendom drži Beri i pomažeš u berbi. Na računalu tipke WASD ili strelice.</li>
+<li>Što ne stigne do 16 h nastavlja se sutra, ali starije masline daju slabije ulje.</li></ul></details>
+      <div class="crewpick"><div class="cph"><b>Tko je došao na berbu?</b><span id="crewN"></span></div>
+        <div class="cpg" id="crewList"></div>
+        <p class="cpn">Pero, Neno i Nikša dolaze uvijek. Ukošeno su djeca, stižu u 14 h. Bez Tonija i Ive sve ide sporije; bez Ive traktor vozi netko od braće.</p></div>
+      <details class="ftree"><summary>Obiteljsko stablo (pregled)</summary><div class="ftw" id="ftree"></div></details>
+<div class="modes gobar"><button id="mNew" hidden>Nova berba</button><button id="mDay" class="go">Započni berbu</button></div></div></div>
+<div class="ov" id="endOv" hidden><div class="card" id="endCard"></div></div>
+<div id="hint" hidden></div>
+  <div id="sig">© 2026 Toni Lončar · CC BY-NC <button id="iBtn" aria-label="Informacije">i</button></div>
+<div id="info" hidden><div class="card" role="dialog" aria-modal="true" aria-label="O aplikaciji">
+  <button class="x" id="iClose" aria-label="Zatvori">✕</button>
+  <p style="font-family:var(--display);font-size:22px;margin-top:0">Prva njiva 3D</p>
+  <p>verzija 11.1 · 25. 12. 2026.</p>
+  <p>Autor: Toni Lončar · kontakt: TLaplikacije@gmail.com</p>
+  <p>Licenca: CC BY-NC</p>
+  <p>Izrađeno uz pomoć AI alata (Claude)</p>
+</div></div>
+<div id="greska" hidden></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+/* ---------- podaci ---------- */
+const ASSETS={drink:{x:494,y:949},trees:[{"x":496,"y":166,"r":31,"z":"g","g":0,"b":1},{"x":414,"y":326,"r":30,"z":"g","g":0,"b":1},{"x":522,"y":318,"r":29,"z":"g","g":0,"b":1},{"x":462,"y":474,"r":30,"z":"g","g":0,"b":1},{"x":805,"y":468,"r":21.1,"z":"g","g":0},{"x":643,"y":211,"r":21.7,"z":"g","g":0},{"x":943,"y":231,"r":20,"z":"g","g":0},{"x":848,"y":284,"r":23.8,"z":"g","g":0},{"x":703,"y":402,"r":22.2,"z":"g","g":0},{"x":747,"y":142,"r":22.5,"z":"g","g":0},{"x":333,"y":257,"r":22.8,"z":"g","g":0},{"x":314,"y":105,"r":19.6,"z":"g","g":0},{"x":876,"y":141,"r":19.2,"z":"g","g":0},{"x":725,"y":296,"r":22.6,"z":"g","g":0},{"x":241,"y":349,"r":21.8,"z":"g","g":0},{"x":233,"y":502,"r":21.8,"z":"g","g":0},{"x":635,"y":494,"r":20.6,"z":"g","g":0},{"x":339,"y":449,"r":21.9,"z":"g","g":0},{"x":253,"y":892,"r":27.3,"z":"s","g":1},{"x":371,"y":963,"r":28.1,"z":"s","g":1},{"x":349,"y":844,"r":29.4,"z":"s","g":0},{"x":436,"y":619,"r":27.9,"z":"s","g":0},{"x":198,"y":1081,"r":31.9,"z":"s","g":0},{"x":411,"y":731,"r":33.3,"z":"s","g":0},{"x":674,"y":948,"r":31.7,"z":"s","g":1},{"x":574,"y":907,"r":32.3,"z":"s","g":1},{"x":485,"y":1038,"r":32.7,"z":"s","g":1},{"x":607,"y":787,"r":33.5,"z":"s","g":1},{"x":125,"y":877,"r":28.4,"z":"s","g":1},{"x":203,"y":690,"r":33.6,"z":"s","g":0},{"x":758,"y":782,"r":30.9,"z":"s","g":1},{"x":622,"y":1349,"r":24.6,"z":"d","g":0},{"x":809,"y":1118,"r":27.6,"z":"d","g":0},{"x":479,"y":1181,"r":27.3,"z":"d","g":0},{"x":506,"y":1287,"r":30.5,"z":"d","g":0},{"x":630,"y":1248,"r":24.4,"z":"d","g":0},{"x":664,"y":1098,"r":26.7,"z":"d","g":1},{"x":729,"y":1300,"r":27.7,"z":"d","g":0},{"x":241,"y":195,"r":20.8,"z":"g","g":0},{"x":600,"y":398,"r":19.2,"z":"g","g":0},{"x":876,"y":383,"r":22,"z":"g","g":0},{"x":629,"y":108,"r":20.5,"z":"g","g":0},{"x":726,"y":544,"r":20.8,"z":"g","g":0}]};
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const d2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const KG=20,MINPS=60/45,W=1080,H=1470;
+/* tekstovi iz aplikacije Tekstovi berbe */
+const LJ=[{"id":"c0","ime":"Pero","uloga":"berač","obavezan":true,"dob":"oko 60","partner":"Milva","roditelji":[],"lice":{"koza":"2","kosa":"zalisci","boja":"sijeda","obrve":"debele","oci":"vesele","nos":"veliki","usta":"smijeh","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"rumeni","majica":"bijela","oblik":"obično","sminka":"ne"}},{"id":"c1","ime":"Neno","uloga":"berač","obavezan":true,"dob":"oko 50","god":55,"partner":"Stela","roditelji":[],"lice":{"koza":"3","kosa":"kratka","boja":"sijeda","obrve":"debele","oci":"jedno oko","nos":"mali","usta":"smijeh","brada":"kratka","naocale":"nema","kapa":"šilterica","rumen":"obični","majica":"plava","oblik":"obično","sminka":"ne"}},{"id":"c2","ime":"Nikša","uloga":"berač","obavezan":true,"dob":"oko 70","partner":"Vesna","roditelji":[],"lice":{"koza":"2","kosa":"kratka","boja":"bijela","obrve":"debele","oci":"normalne","nos":"veliki","usta":"cigareta","brada":"brkovi","naocale":"nema","kapa":"ništa","rumen":"obični","majica":"siva","oblik":"obično","sminka":"ne"}},{"id":"c3","ime":"Ivana","uloga":"berač","obavezan":true,"dob":"oko 30","god":35,"partner":"Toni","roditelji":["Pero","Milva"],"lice":{"koza":"1","kosa":"duga","boja":"riđa","obrve":"tanke","oci":"velike","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"rumeni","majica":"zelena","oblik":"obično","sminka":"ne"}},{"id":"c4","ime":"Žana","uloga":"berač","obavezan":true,"dob":"oko 30","partner":"Ive","roditelji":["Neno","Stela"],"lice":{"koza":"2","kosa":"rep","boja":"plava","obrve":"tanke","oci":"normalne","nos":"mali","usta":"smijeh","brada":"nema","naocale":"sunčane","kapa":"ništa","rumen":"obični","majica":"nebo","oblik":"obično","sminka":"ne"}},{"id":"c5","ime":"Zorana","uloga":"berač","obavezan":false,"dob":"oko 40","partner":"Sina","roditelji":["Neno","Stela"],"lice":{"koza":"3","kosa":"punđa","boja":"crna","obrve":"začuđene","oci":"normalne","nos":"mali","usta":"smiješak","brada":"nema","naocale":"okrugle","kapa":"marama","rumen":"rumeni","majica":"crvena","oblik":"obično","sminka":"ne"}},{"id":"c6","ime":"Miko","uloga":"berač","obavezan":false,"dob":"?","partner":null,"roditelji":[],"lice":{"koza":"2","kosa":"čuperak","boja":"smeđa","obrve":"ljute","oci":"škiljave","nos":"crveni","usta":"smiješak","brada":"neobrijan","naocale":"nema","kapa":"šilterica","rumen":"obični","majica":"oker","oblik":"obično","sminka":"ne"}},{"id":"c7","ime":"Milva","uloga":"berač","obavezan":true,"dob":"oko 60","partner":"Pero","roditelji":[],"lice":{"koza":"2","kosa":"duga","boja":"riđa","obrve":"tanke","oci":"vesele","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"rumeni","majica":"bordo","oblik":"obično","sminka":"ne"}},{"id":"c8","ime":"Vesna","uloga":"berač","obavezan":true,"dob":"oko 70","partner":"Nikša","roditelji":[],"lice":{"koza":"1","kosa":"punđa","boja":"crna","obrve":"debele","oci":"normalne","nos":"mali","usta":"ravno","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"obični","majica":"ljubičasta","oblik":"obično","sminka":"ne"}},{"id":"c9","ime":"Rino","uloga":"berač","obavezan":true,"dob":"oko 40","partner":null,"roditelji":["Nikša","Vesna"],"lice":{"koza":"3","kosa":"kratka","boja":"crna","obrve":"tanke","oci":"umorne","nos":"veliki","usta":"smiješak","brada":"puna","naocale":"nema","kapa":"vunena kapa","rumen":"obični","majica":"siva","oblik":"obično","sminka":"ne"}},{"id":"c10","ime":"Dario","uloga":"berač","obavezan":false,"dob":"oko 40","partner":"Ari","roditelji":[],"lice":{"koza":"2","kosa":"kratka","boja":"crna","obrve":"debele","oci":"normalne","nos":"mali","usta":"smiješak","brada":"neobrijan","naocale":"nema","kapa":"ništa","rumen":"obični","majica":"maslinasta","oblik":"obično","sminka":"ne"}},{"id":"c11","ime":"Ari","uloga":"berač","obavezan":false,"dob":"oko 40","partner":"Dario","roditelji":["Pero","Milva"],"lice":{"koza":"2","kosa":"duga","boja":"riđa","obrve":"tanke","oci":"vesele","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"obični","majica":"oker","oblik":"obično","sminka":"ne"}},{"id":"c12","ime":"Sina","uloga":"berač","obavezan":false,"dob":"oko 40","partner":"Zorana","roditelji":[],"lice":{"koza":"2","kosa":"duga","boja":"crna","obrve":"tanke","oci":"normalne","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"obični","majica":"crvena","oblik":"obično","sminka":"ne"}},{"id":"c13","ime":"Chiara","uloga":"berač","obavezan":false,"dob":"osnovna škola","partner":null,"roditelji":["Dario","Ari"],"lice":{"koza":"1","kosa":"duga","boja":"plava","obrve":"tanke","oci":"velike","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"obični","majica":"bordo","oblik":"obično","sminka":"ne"}},{"id":"c14","ime":"Noemi","uloga":"berač","obavezan":false,"dob":"srednja škola","partner":null,"roditelji":["Dario","Ari"],"lice":{"koza":"2","kosa":"punđa","boja":"smeđa","obrve":"tanke","oci":"namig","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"rumeni","majica":"zelena","oblik":"obično","sminka":"ne"}},{"id":"c15","ime":"Karlo","uloga":"berač","obavezan":false,"dob":"srednja škola","partner":null,"roditelji":["Ive","Žana"],"lice":{"koza":"1","kosa":"kratka","boja":"plava","obrve":"tanke","oci":"namig","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"rumeni","majica":"zelena","oblik":"obično","sminka":"ne"}},{"id":"c17","ime":"David","uloga":"berač","obavezan":false,"dob":"srednja škola","partner":null,"roditelji":["Sina","Zorana"],"lice":{"koza":"2","kosa":"čuperak","boja":"smeđa","obrve":"tanke","oci":"normalne","nos":"mali","usta":"smijeh","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"obični","majica":"plava","oblik":"obično","sminka":"ne"}},{"id":"c18","ime":"Dominik","uloga":"berač","obavezan":false,"dob":"srednja škola","partner":null,"roditelji":["Sina","Zorana"],"lice":{"koza":"2","kosa":"kovrčava","boja":"smeđa","obrve":"tanke","oci":"škiljave","nos":"mali","usta":"ravno","brada":"nema","naocale":"nema","kapa":"šilterica","rumen":"obični","majica":"siva","oblik":"obično","sminka":"ne"}},{"id":"c19","ime":"Lorena","uloga":"berač","obavezan":false,"dob":"osnovna škola","partner":null,"roditelji":["Sina","Zorana"],"lice":{"koza":"1","kosa":"rep","boja":"plava","obrve":"tanke","oci":"velike","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"rumeni","majica":"ljubičasta","oblik":"obično","sminka":"ne"}},{"id":"c20","ime":"Leo","uloga":"berač","obavezan":false,"dob":"osnovna škola","partner":null,"roditelji":["Ive","Žana"],"lice":{"koza":"1","kosa":"čuperak","boja":"plava","obrve":"tanke","oci":"velike","nos":"mali","usta":"smijeh","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"rumeni","majica":"crvena","oblik":"obično","sminka":"ne"}},{"id":"c21","ime":"Stela","uloga":"berač","obavezan":false,"dob":"oko 50","god":55,"partner":"Neno","roditelji":[],"lice":{"koza":"1","kosa":"punđa","boja":"smeđa","obrve":"tanke","oci":"normalne","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"rumeni","majica":"nebo","oblik":"bucmasto","sminka":"da"}},{"id":"c22","ime":"Toni","uloga":"trkač","obavezan":true,"dob":"oko 30","god":35,"partner":"Ivana","roditelji":[],"lice":{"koza":"2","kosa":"kratka","boja":"smeđa","obrve":"debele","oci":"normalne","nos":"mali","usta":"smiješak","brada":"kratka","naocale":"nema","kapa":"ništa","rumen":"obični","majica":"narančasta","oblik":"obično","sminka":"ne"}},{"id":"c23","ime":"Ive","uloga":"trkač","obavezan":true,"dob":"oko 30","partner":"Žana","roditelji":[],"lice":{"koza":"3","kosa":"kovrčava","boja":"crna","obrve":"tanke","oci":"normalne","nos":"mali","usta":"smijeh","brada":"brkovi","naocale":"nema","kapa":"šilterica","rumen":"obični","majica":"narančasta","oblik":"obično","sminka":"ne"}},{"id":"c24","ime":"Ivan","uloga":"berač","obavezan":false,"dob":"oko 40","partner":"Anđela","roditelji":["Nikša","Vesna"],"lice":{"koza":"2","kosa":"kratka","boja":"crna","obrve":"debele","oci":"normalne","nos":"veliki","usta":"smiješak","brada":"kratka","naocale":"nema","kapa":"ništa","rumen":"obični","majica":"zelena","oblik":"obično","sminka":"ne"}},{"id":"c25","ime":"Anđela","uloga":"berač","obavezan":false,"dob":"oko 40","partner":"Ivan","roditelji":[],"lice":{"koza":"1","kosa":"rep","boja":"smeđa","obrve":"tanke","oci":"vesele","nos":"mali","usta":"smiješak","brada":"nema","naocale":"nema","kapa":"ništa","rumen":"rumeni","majica":"ljubičasta","oblik":"obično","sminka":"ne"}}];
+const TXT={"odbija":["Ajme, ne mogu sad, leđa me ubiše","Neka ide netko mlađi","Ča baš ja?","Evo san tek sjela"],"komin":["Evo me riše!"],"pricaju":["Kad će marenda?","Jes gledao utakmicu sinoć?","Ha ha ha"],"beru":["Pazi glavu!","Ha ha ha","Ha ha ha","Asti boga","Jes gledao utakmicu sinoć?","A Brnabićka","Je ko išo peć","Homo žvelto",{"t":"Di mi je kahlica","ko":["Miko"]}],"poslani":["Di je tenda?",{"t":"Ajme ovi mlodi","ko":["Nikša"]}],"kuhari":[{"t":"Gren peć meso","ko":["Pero"]},{"t":"Jo ću složit pjate","ko":["Milva"]},"kuham"],"obid":[{"t":"Omo ća","ko":["Pero"]},"Obid!"],"idu":["Ajme meni, skoro san umra","Ne bi već izdržao dugo","Ajme meni, ča je Pero ispeko, da mi je znat",{"t":"Je Milva dolnila koloć","ko":["Neno"]}],"marenda":["Neno, dosta si izi koloč","Ha ha ha","njam",{"t":"Ajme, Toni, malo si izi","ko":["Nikša"]}],"pice_po":["idem po piće","nosim piće"],"pice":["živili!"],"google":[{"t":"Google","ko":["Miko"]},{"t":"Google","ko":["Rino","Ive"]},"Google!"],"miko":["Miko, ne zajeboj!",{"t":"Di je kahlica?","ko":["Miko"]}],"jednom":[{"t":"Miko, ne zajeboj, ili ćeš sam micat tende!","ko":["Ive"]}],"traktor":[{"t":"Omo ća!","ko":["Ive"]},{"t":"Evo!","ko":["Toni"]},{"t":"Idemo!","ko":["Dario"]}],"domacin":["Traktor, traktor!"],"mikotenda":["Miko, makni se, uvijek si na tendi!"]};
+const LIK=Object.fromEntries(LJ.map(c=>[c.ime,c]));
+const NP=LJ.filter(c=>c.uloga!=='trkač').map(c=>c.ime),NR=LJ.filter(c=>c.uloga==='trkač').map(c=>c.ime);
+const isKid=n=>LIK[n]&&/škola/.test(LIK[n].dob||'');
+const tx=r=>typeof r==='string'?r:r.t;
+const okFor=(r,p)=>{if(typeof r==='string'||!r.ko||!r.ko.length)return true;return (Array.isArray(r.ko)?r.ko:[r.ko]).includes(p.name)};
+function pickLine(list,p,seed){const ls=(list||[]).filter(r=>okFor(r,p)&&tx(r).trim());if(!ls.length)return null;return tx(ls[Math.abs(Math.floor(seed))%ls.length])}
+const notSelf=(list,p)=>(list||[]).filter(r=>!tx(r).startsWith(p.name+',')&&!tx(r).includes(' '+p.name+','));
+const say=(p,t,from,dur)=>{if(!t)return;p.sayText=t;p.sayFrom=from;p.sayTo=from+dur};
+const SHIRTS=['#3b5f8a','#8a3b3b','#6b4f8a','#2f7a6b','#9a6b2a','#4d4d4d','#2f6f9f','#7a3f5f','#4f6b2f','#8f5a3a','#b04a6a','#3d8a9a','#7d6a2a','#5a4a8a','#9a3f2a','#2f5a3a','#6a6a8a','#a07a3a','#4a3a2a','#7a8a3a'];
+const TALK=(TXT.pricaju||[]).map(tx).concat(['…']);
+const FACE=(()=>{const SKIN=['#f3d3b5','#e8b88f','#d39a6b','#a8714a','#7a4c2e'];
+const HAIRC={'crna':'#2a2320','smeđa':'#5e3b20','plava':'#d8b45a','riđa':'#b4532a','sijeda':'#9a958c','bijela':'#ebe8e0'};
+const SHIRT={'plava':'#3b5f8a','crvena':'#8a3b3b','ljubičasta':'#6b4f8a','zelena':'#2f7a6b','oker':'#9a6b2a','siva':'#4d4d4d','nebo':'#2f6f9f','bordo':'#7a3f5f','maslinasta':'#4f6b2f','smeđa':'#8f5a3a','narančasta':'#d9772a','bijela':'#e9e4d6'};
+const OPT={
+ koza:{l:'Koža',v:['1','2','3']},
+ kosa:{l:'Kosa',v:['ćelav','zalisci','kratka','duga','kovrčava','rep','punđa','čuperak']},
+ boja:{l:'Boja kose',v:Object.keys(HAIRC)},
+ obrve:{l:'Obrve',v:['tanke','debele','ljute','začuđene']},
+ oci:{l:'Oči',v:['normalne','vesele','umorne','velike','namig','škiljave','jedno oko']},
+ nos:{l:'Nos',v:['mali','veliki','crveni']},
+ usta:{l:'Usta',v:['smiješak','ravno','smijeh','cigareta','kiselo']},
+ brada:{l:'Brada',v:['nema','brkovi','kratka','puna','neobrijan']},
+ naocale:{l:'Naočale',v:['nema','okrugle','sunčane']},
+ kapa:{l:'Na glavi',v:['ništa','šilterica','slamnati šešir','marama','beretka','vunena kapa']},
+ rumen:{l:'Obrazi',v:['obični','rumeni']},
+ oblik:{l:'Lice',v:['obično','bucmasto']},
+ sminka:{l:'Šminka',v:['ne','da']},
+ majica:{l:'Majica',v:Object.keys(SHIRT)}
+};
+const KEYS=Object.keys(OPT);
+/* ---------- crtanje lica 16×16 ---------- */
+const N=16;
+function drawFace(cv,f){const g=Array.from({length:N},()=>Array(N).fill(null));
+  const sk=SKIN[(+f.koza||1)-1],skd=shade(sk,-.18),skl=shade(sk,.18),hc=HAIRC[f.boja]||'#5e3b20',hcd=shade(hc,-.25),sh=SHIRT[f.majica]||'#3b5f8a',D='#231a14',Wt='#f7f3ea';
+  const P=(x,y,c)=>{if(x>=0&&y>=0&&x<N&&y<N)g[y][x]=c};
+  const M=(rows,map,y0=0)=>rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(map[ch])P(x,y+y0,map[ch])}));
+  // ramena i vrat
+  M(['...SSSSSSSSSS...','..SSSSSSSSSSSS..'],{S:sh},14);P(6,14,sk);P(7,14,sk);P(8,14,sk);P(9,14,sk);
+  // glava i uši
+  M(['.....######.....','....########....','...##########...','...##########...','...##########...','...##########...','...##########...','...##########...','....########....','....########....','.....######.....'],{'#':sk},3);
+  if(f.oblik==='bucmasto'){[9,10,11,12].forEach(y=>{P(2,y,sk);P(13,y,sk)});P(3,13,sk);P(4,13,sk);P(11,13,sk);P(12,13,sk);P(5,14,sk);P(10,14,sk)}
+  P(2,8,sk);P(13,8,sk);P(2,9,skd);P(13,9,skd);
+  // kosa
+  const H={H:hc};
+  const KR=['.....HHHHHH.....','....HHHHHHHH....','...HHHHHHHHHH...','...HH......HH...','...H........H...'];
+  if(f.kosa==='ćelav'){M(['...H........H...','...H........H...'],H,6);P(6,4,skl);P(7,4,skl)}
+  if(['kratka','duga','rep','punđa'].includes(f.kosa))M(KR,H,3);
+  if(f.kosa==='duga')M(['..HH........HH..','..HH........HH..','..HH........HH..','..HH........HH..','..HH........HH..','...H........H...'],H,7);
+  if(f.kosa==='rep'){for(let y=5;y<=10;y++)P(13,y,hc);for(let y=7;y<=10;y++)P(14,y,hc);P(14,11,hc)}
+  if(f.kosa==='punđa')M(['......HHHH......','.....HHHHHH.....'],H,1);
+  if(f.kosa==='kovrčava')M(['....H.HH.H.H....','...HHHHHHHHHH...','..HHHHHHHHHHHH..','..HHHHHHHHHHHH..','..HHH......HHH..','..HH........HH..','..H..........H..'],H,2);
+  if(f.kosa==='zalisci'){M(['......HHHH......','.....HHHHHH.....','......HHHH......'],H,3);M(['...H........H...','...H........H...'],H,6);P(4,5,skl)}
+  if(f.kosa==='čuperak')M(['.......HH.......','......HHHH......','....HHHHHHHH....','...HHHHHHHHHH...','...H........H...'],H,2);
+  // obrve (red 6)
+  const B=hcd==='#000000'?D:shade(hc,-.15);
+  if(f.obrve==='tanke'){P(5,6,B);P(6,6,B);P(9,6,B);P(10,6,B)}
+  if(f.obrve==='debele'){[4,5,6,9,10,11].forEach(x=>P(x,6,B));[5,6,9,10].forEach(x=>P(x,5,B))}
+  if(f.obrve==='ljute'){P(4,5,B);P(5,6,B);P(6,6,B);P(11,5,B);P(10,6,B);P(9,6,B)}
+  if(f.obrve==='začuđene'){P(4,6,B);P(5,5,B);P(6,5,B);P(11,6,B);P(10,5,B);P(9,5,B)}
+  // oči (red 8)
+  const eye={normalne:()=>{P(5,8,Wt);P(6,8,D);P(9,8,D);P(10,8,Wt)},
+    vesele:()=>{P(4,8,D);P(5,7,D);P(6,8,D);P(9,8,D);P(10,7,D);P(11,8,D)},
+    umorne:()=>{P(5,8,D);P(6,8,D);P(9,8,D);P(10,8,D);P(5,7,skd);P(6,7,skd);P(9,7,skd);P(10,7,skd)},
+    velike:()=>{P(5,7,Wt);P(6,7,D);P(5,8,D);P(6,8,D);P(9,7,D);P(10,7,Wt);P(9,8,D);P(10,8,D)},
+    namig:()=>{P(5,8,Wt);P(6,8,D);P(9,8,D);P(10,8,D);P(11,7,D)},
+    'škiljave':()=>{P(5,8,D);P(6,8,D);P(9,8,D);P(10,8,D)},
+    'jedno oko':()=>{P(5,8,Wt);P(6,8,D)}};
+  (eye[f.oci]||eye.normalne)();
+  // nos
+  if(f.nos==='mali'){P(7,10,skd)}
+  if(f.nos==='veliki'){P(7,9,skd);P(7,10,skd);P(8,10,skd);P(6,10,skd)}
+  if(f.nos==='crveni'){P(7,9,'#d0574e');P(7,10,'#c0443b');P(8,10,'#c0443b')}
+  if(f.rumen==='rumeni'){P(4,10,'#e58f8f');P(11,10,'#e58f8f')}
+  // brada (prije usta)
+  if(f.brada==='brkovi')[5,6,7,8,9,10].forEach(x=>P(x,11,hc));
+  if(f.brada==='kratka'){P(4,11,hc);P(11,11,hc);[4,5,10,11].forEach(x=>P(x,12,hc));[5,6,7,8,9,10].forEach(x=>P(x,13,hc))}
+  if(f.brada==='puna'){M(['....HHHHHHHH....','....HHHHHHHH....','....HHHHHHHH....','.....HHHHHH.....','......HHHH......'],H,10)}
+  if(f.brada==='neobrijan'){[[4,11],[6,12],[9,12],[11,11],[5,13],[8,13],[10,13],[7,12]].forEach(([x,y])=>P(x,y,skd))}
+  // usta
+  const MC=f.sminka==='da'?'#b0303a':D;
+  const mo={smiješak:()=>{P(5,11,MC);P(10,11,MC);[6,7,8,9].forEach(x=>P(x,12,MC))},
+    ravno:()=>{[6,7,8,9].forEach(x=>P(x,12,MC))},
+    smijeh:()=>{[6,7,8,9].forEach(x=>P(x,12,MC));P(7,12,Wt);P(8,12,Wt);[6,7,8,9].forEach(x=>P(x,13,MC))},
+    cigareta:()=>{[5,6,7].forEach(x=>P(x,12,MC));P(8,12,Wt);P(9,12,Wt);P(10,12,Wt);P(11,12,'#e8742a');P(12,11,'#bdb6a8');P(13,10,'#d8d2c4')},
+    kiselo:()=>{P(5,13,MC);P(10,13,MC);[6,7,8,9].forEach(x=>P(x,12,MC))}};
+  (mo[f.usta]||mo.smiješak)();
+  if(f.sminka==='da'){[[5,7],[6,7],[9,7],[10,7]].forEach(([x,y])=>{if(g[y][x]===sk)P(x,y,'#7b93c4')})}
+  // naočale
+  if(f.naocale==='okrugle'){const F='#3a3026';[[4,8],[7,8],[5,7],[6,7],[5,9],[6,9],[8,8],[11,8],[9,7],[10,7],[9,9],[10,9]].forEach(([x,y])=>P(x,y,F));P(3,8,F);P(12,8,F)}
+  if(f.naocale==='sunčane'){const F='#151515';[4,5,6,7,8,9,10,11].forEach(x=>{P(x,8,F)});[4,5,6,9,10,11].forEach(x=>P(x,7,F));P(5,7,'#6f7b85');P(10,7,'#6f7b85');P(3,7,F);P(12,7,F)}
+  // pokrivalo
+  if(f.kapa==='šilterica'){const C='#2f5e8f',V='#1f3f62';M(['.....CCCCCC.....','....CCCCCCCC....','...CCCCCCCCCC...','..VVVVVVVVVVV...'],{C,V},2);P(7,3,'#e8e2d0')}
+  if(f.kapa==='slamnati šešir'){const S='#d9b968',T='#b8963f',Bd='#7a3b1e';M(['.....SSSSSS.....','....SSSSSSSS....','....BBBBBBBB....','.TSSSSSSSSSSSST.'],{S,T,B:Bd},1)}
+  if(f.kapa==='marama'){const R='#b8322a',Wd='#f2e6d6';M(['.....RRRRRR.....','....RWRRRRWR....','...RRRRRWRRRR...','...RRRRRRRRRR...','...RR......RR...'],{R,W:Wd},2);P(13,7,R);P(14,8,R);P(13,8,R)}
+  if(f.kapa==='beretka'){const K='#33302c';M(['.........K......','.....KKKKKKK....','...KKKKKKKKKKK..','...KKKKKKKKKK...'],{K},1)}
+  if(f.kapa==='vunena kapa'){const Wl='#9c3b2e',Wr='#c75a45';M(['.......WW.......','.....RRRRRR.....','....RRRRRRRR....','...RRRRRRRRRR...','...WWWWWWWWWW...'],{W:Wl,R:Wr},1)}
+  // obrub
+  const o=g.map(r=>r.slice());
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!g[y][x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>g[y+b]&&g[y+b][x+a]))o[y][x]='#2b1d14';
+  const c=cv.getContext('2d');cv.width=cv.height=N;c.clearRect(0,0,N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(o[y][x]){c.fillStyle=o[y][x];c.fillRect(x,y,1,1)}}
+function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const f=v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a)));return '#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1)}
+
+
+return {drawFace,SHIRT,SKIN,HAIRC,shade}})();
+const FURL={};function faceUrl(n){if(FURL[n])return FURL[n];const c=document.createElement('canvas');try{FACE.drawFace(c,(LIK[n]||{}).lice||{})}catch(_){}return FURL[n]=c.toDataURL()}
+// prednost osobnim rečenicama (kuhari, zov)
+function pickOwn(list,p,seed){const own=(list||[]).filter(r=>typeof r!=='string'&&okFor(r,p));return own.length?tx(own[Math.abs(Math.floor(seed))%own.length]):pickLine((list||[]).filter(r=>typeof r==='string'),p,seed)}
+
+let G=null,tool='r',speed=1,paused=false,last=0;
+
+/* ---------- kampanja: tri polja, tri brata ---------- */
+const FIELDS=[{z:'s',ime:'Perovo polje',v:'Pero',bon:.4},{z:'g',ime:'Nenovo polje',v:'Neno',bon:-.4},{z:'d',ime:'Nikšino polje',v:'Nikša',bon:0}];
+const SKEY='berba-kampanja-v1';
+function freshSave(){return {day:1,done:[],year:mkYear(),tally:{s:{kg:0,oil:0},g:{kg:0,oil:0},d:{kg:0,oil:0}},hist:[]}}
+function loadSave(){try{const x=JSON.parse(localStorage.getItem(SKEY)||'null');if(x&&x.day)return x}catch(_){}return null}
+function writeSave(x){try{localStorage.setItem(SKEY,JSON.stringify(x))}catch(_){}}
+function fieldOpen(trees){return FIELDS.find(f=>trees.some(t=>t.z===f.z&&(t.state==='ready'||t.state==='picking')))||null}
+function hostFamily(host){const out=new Set([host]);const h=LIK[host];if(!h)return out;if(h.partner)out.add(h.partner);
+  LJ.forEach(c=>{if((c.roditelji||[]).includes(host)&&!isKid(c.ime)){out.add(c.ime);if(c.partner)out.add(c.partner)}});return out}
+const GOM=[[682,800,30,22],[502,835,30,20],[735,905,30,26],[200,950,20,34],[330,1050,26,34],[430,1018,16,13],[560,995,30,24],[602,1075,11,14],[622,1162,17,15]];
+/* ---------- svijet ---------- */
+// kašeta 20-25 kg, najčešće 22-23
+const kgRand=()=>Math.max(20,Math.min(25,22.5+(Math.random()+Math.random()+Math.random()-1.5)*1.6));
+const kgOf=cs=>cs.reduce((a,c)=>a+(c.kg||22.5),0);
+// godina određuje osnovni postotak ulja; loša ispod 10 %, dobra 17-18 %
+function mkYear(){const r=Math.random();
+  if(r<.1)return {name:'loša',base:rnd(8.8,10.2)};if(r<.3)return {name:'slabija',base:rnd(12,13.8)};
+  if(r<.85)return {name:'dobra',base:rnd(14.5,16.3)};return {name:'odlična',base:rnd(16.5,17.4)}}
+// ulje: godina + svježina (koliko su brzo pune kašete stigle na prilaz)
+function oil(cs){const y=G.year;if(!cs.length)return {pct:y.base,bonus:0,kg:0,l:0,wait:0};
+  const wait=cs.reduce((a,c)=>a+((c.td??G.t)-(c.tf??G.t))*MINPS,0)/cs.length; // u minutama radnog dana
+  const bonus=1.0-1.5*Math.min(wait,240)/240;const pct=Math.max(8.5,Math.min(18.9,y.base+bonus));
+  const kg=kgOf(cs)*pct/100;return {pct,bonus,kg,l:kg/0.916,wait}}
+const f1=x=>x.toFixed(1).replace('.',',');
+
+
+function mkTree(id,d){const small=d.z==='g'&&!d.b,r=small?d.r*.85:d.r,need=(small?1:2)+(d.g?1:0);
+  return {id,x:d.x,y:d.y,r,S:r*2.5,z:d.z,sz:d.z,gom:!!d.g,need,v:id%3,rot:rnd(-.12,.12),spin:rnd(0,360),state:'ready',progress:0,
+    work:r*2.6*(d.z==='s'?1.15:1),yield:d.z==='s'||d.b?2:d.z==='d'?(r>28?2:1):1,
+    tarps:Array(need).fill(null),slotRes:Array(need).fill(null),slotDone:Array(need).fill(false),pourBy:null,crateInc:0}}
+function mkP(name,kind,x,y,i){const L=LIK[name]||{},dob=L.dob||'?',kid=isKid(name);return {name,kind,x,y,i,dob,kid,shirt:kind==='r'?'#f0c419':(FACE.SHIRT[(L.lice||{}).majica]||SHIRTS[i%SHIRTS.length]),skill:rnd(.85,1.15)*(kid?.45:dob==='oko 70'?.7:dob==='oko 60'?.88:1),tree:null,cmd:null,ang:0,chat:0,chatPos:null,special:null,carry:[],task:null,busy:0,action:null,walking:false,face:0,talk:TALK[i%TALK.length]}}
+function newGame(mode){
+  const home={x:745,y:668},table={x:662,y:626};let SV=loadSave()||freshSave();
+  // ako spremljena berba nema više neobranih maslina, kreće nova berba
+  if(SV.day>3||!fieldOpen(ASSETS.trees.map((d,i)=>({z:d.z,state:SV.done.includes(i)?'done':'ready'})))){SV=freshSave();writeSave(SV)}
+  G={mode,sv:SV,day:SV.day,year:SV.year,house:{x:545,y:608,w:68,h:62},trees:ASSETS.trees.map((d,i)=>mkTree(i,d)),home,table,drink:ASSETS.drink,
+    tractor:{x:home.x,y:home.y,ang:0,route:[],wait:0,final:false,done:false},
+    tarps:[],crates:[],runners:[],pickers:[],queue:[],t:0,clock:7*60,brk:null,brkEnd:0,ev:{},stopped:false,over:false,lastIdleToast:-99};
+  const dn=new Set(SV.done);G.trees.forEach(t=>{if(dn.has(t.id))t.state='done';const pp=(SV.part||{})[t.id];if(pp!==undefined&&!dn.has(t.id)){t.progress=pp;t.old=true;if(pp>=1)t.state='picked'}});G.cur=fieldOpen(G.trees);G.host=G.cur?G.cur.v:'Pero';
+  G.trees.forEach(t=>{const fi=FIELDS.findIndex(f=>f.z===t.z);if(t.state==='ready'&&fi>=0&&fi<SV.day-1)t.left=true});
+  for(let i=0;i<6;i++)G.tarps.push({k:'tarp',state:'tractor',x:0,y:0,res:null,i});
+  for(let i=0;i<90;i++)G.crates.push({k:'crate',state:'tractor',full:false,x:0,y:0,res:null,tree:null,i});
+  const pick=crewNames();NR.filter(n=>pick.includes(n)).forEach((n,i)=>G.runners.push(mkP(n,'r',home.x-20+i*40,home.y+34,i)));
+  crewIdx().filter(i=>i<NP.length).forEach((i,k)=>{const n=NP[i];const q=mkP(n,'p',table.x-75+(k%6)*30,table.y+40+Math.floor(k/6)*24,i);if(q.kid){q.away=true;q.x=home.x+20;q.y=home.y+40}G.pickers.push(q)});
+  NAV=null;slozi();
+  $('modeName').textContent='Dan '+G.day+' · '+(G.cur?G.cur.ime:'');
+  $('endOv').hidden=true;paused=false;$('bPause').textContent='❚❚';
+  setTool('r');if(mode!=='demo')toast(G.cur?'Dan '+G.day+': '+G.cur.ime+'. Domaćin je '+G.host+'.':'Dodirni masline redom');
+}
+/* ---------- pomoćno ---------- */
+function step(e,p,dt,sp){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy);if(d<2){e.walking=false;return true}
+  const m=Math.min(d,sp*dt);e.x+=dx/d*m;e.y+=dy/d*m;e.face=Math.atan2(dy,dx);e.walking=true;return d-m<2}
+function loc(t,lx,ly){const c=Math.cos(t.rot),s=Math.sin(t.rot);return {x:t.x+lx*c-ly*s,y:t.y+lx*s+ly*c}}
+const tarpSpot=(t,slot)=>loc(t,-t.S/2+t.S/t.need*(slot+.5),0);
+const crateSpot=(t,i)=>({x:t.x-12+i*24,y:t.y+t.S/2+14});
+const pourSpot=t=>({x:t.x+30,y:t.y+t.S/2+10});
+const itemPos=it=>it.state==='tractor'?G.tractor:it;
+const laid=t=>t.tarps.filter(Boolean).length;
+const cratesAt=t=>G.crates.filter(c=>c.tree===t&&c.state==='placed');
+const emptyAt=t=>cratesAt(t).filter(c=>!c.full);
+const tractorFree=()=>!G.tractor.route.length;
+const allP=()=>G.pickers.concat(G.runners);
+const people=()=>allP().filter(p=>!p.away);
+
+function findTarp(rn){let best=null,bd=1e9;
+  for(const tp of G.tarps){if(tp.res)continue;
+    if(tp.state==='free'){const d=d2(rn,tp);if(d<bd){bd=d;best=tp}}
+    else if(tp.state==='tractor'&&tractorFree()){const d=d2(rn,G.tractor);if(d<bd){bd=d;best=tp}}}
+  return best}
+function findCrates(rn,k){let best=null,bd=1e9;
+  for(const c of G.crates){if(c.res||c.full)continue;
+    if(c.state==='free'){const d=d2(rn,c);if(d<bd){bd=d;best=c}}
+    else if(c.state==='tractor'&&tractorFree()){const d=d2(rn,G.tractor);if(d<bd){bd=d;best=c}}}
+  if(!best)return [];const out=[best];
+  if(k>1){const pos=itemPos(best);const other=G.crates.find(c=>c!==best&&!c.res&&!c.full&&c.state===best.state&&(c.state==='tractor'||d2(c,pos)<30));if(other)out.push(other)}
+  return out}
+
+/* ---------- trkači ---------- */
+function assignRunner(rn){
+  const T=G.trees;
+  let pick=null,bd=1e9;
+  for(const t of T)if(t.state==='picked'&&!t.pourBy){const d=d2(rn,t);if(d<bd){bd=d;pick=t}}
+  if(pick){pick.pourBy=rn;rn.task={type:'pour',tree:pick,step:'check'};return}
+  for(const t of (G.clock>=15*60+30?[]:G.queue)){
+    const slot=t.tarps.map((_,i)=>i).find(s=>openSlot(t,s));
+    if(slot===undefined)continue;
+    const tp=findTarp(rn);if(!tp)break;
+    tp.res=rn;t.slotRes[slot]=rn;rn.task={type:'tarp',tree:t,slot,item:tp,step:'fetch'};return}
+  for(const t of T){if(t.state!=='picking')continue;
+    const need=t.yield-cratesAt(t).length-t.crateInc;if(need<=0)continue;
+    const cs=findCrates(rn,need);if(!cs.length)break;
+    cs.forEach(c=>c.res=rn);t.crateInc+=cs.length;rn.task={type:'crate',tree:t,items:cs,step:'fetch'};return}
+  // nema posla: donesi zaostalu tendu bliže sljedećoj maslini u redu
+  if(rn.kind==='r'&&G.queue.length){const tgt=G.queue.find(t=>t.tarps.some((x,i)=>openSlot(t,i)))||G.queue[G.queue.length-1];
+    const far=G.tarps.filter(tp=>tp.state==='free'&&!tp.res&&d2(tp,tgt)>220).sort((a,b)=>d2(b,tgt)-d2(a,tgt))[0];
+    if(far){far.res=rn;rn.task={type:'move',tree:tgt,item:far,step:'fetch'}}}
+}
+function dropCarry(rn){rn.carry.forEach(it=>{it.state='free';it.x=rn.x+rnd(-6,6);it.y=rn.y+rnd(-6,6);it.res=null});rn.carry=[]}
+function updRunner(rn,dt){
+  if(rn.onT){updCrew(rn,dt);return}
+  const sp=rn.kind==='p'?75:115;
+  if(G.stopped){if(rn.carry.length)dropCarry(rn);step(rn,{x:G.table.x+40+rn.i*20,y:G.table.y+30},dt,sp*.6);return}
+  if(G.brk){step(rn,brkSpot(rn),dt,sp*.6);return}
+  if(rn.busy>0){rn.busy-=dt;if(rn.busy<=0)finish(rn);return}
+  if(!rn.task)assignRunner(rn);
+  const k=rn.task;if(!k){rn.walking=false;return}
+  const t=k.tree;
+  if(k.type==='haul'){const it=k.item; // puna kašeta pješke na prilaz (sporo)
+    if(k.step==='fetch'){if(!(it.state==='placed'&&it.full)){if(it.res===rn)it.res=null;rn.task=null;return}if(step(rn,it,dt,sp*.8)){it.state='carried';it.tree=null;rn.carry=[it];k.step='go'}}
+    else if(step(rn,{x:PRZ.x-60,y:PRZ.y+30},dt,sp*.55)){rn.carry=[];toPrilaz(it);rn.task=null}return}
+  if(k.type==='stow'){const it=k.item; // tenda natrag u traktor
+    if(k.step==='fetch'){if(it.state!=='free'){if(it.res===rn)it.res=null;rn.task=null;return}if(step(rn,it,dt,sp)){it.state='carried';it.res=null;rn.carry=[it];k.step='go'}}
+    else if(step(rn,G.tractor,dt,sp)){rn.carry=[];it.state='tractor';rn.task=null}return}
+  if(k.type==='move'){const it=k.item;
+    if(k.step==='fetch'){if(it.state!=='free'){if(it.res===rn)it.res=null;rn.task=null;return}if(step(rn,it,dt,sp)){it.state='carried';it.res=null;rn.carry=[it];k.step='go'}}
+    else{const g={x:t.x+t.S/2+16,y:t.y+rnd(-4,4)};if(step(rn,g,dt,sp)){dropCarry(rn);rn.task=null}}return}
+  if(k.type==='tarp'){
+    if(k.step==='fetch'){const it=k.item;
+      if(!(it.state==='free'||it.state==='tractor')){t.slotRes[k.slot]=null;rn.task=null;return}
+      if(step(rn,itemPos(it),dt,sp)){it.state='carried';it.res=null;rn.carry=[it];k.step='go'}}
+    else if(k.step==='go'){if(step(rn,tarpSpot(t,k.slot),dt,sp)){rn.busy=1.1;rn.action='lay'}}
+  } else if(k.type==='crate'){
+    if(k.step==='fetch'){const pos=itemPos(k.items[0]);
+      if(step(rn,pos,dt,sp)){const got=k.items.filter(c=>c.state==='free'||c.state==='tractor');
+        k.items.forEach(c=>c.res=null);
+        got.forEach(c=>c.state='carried');t.crateInc-=k.items.length-got.length;k.items=got;rn.carry=got.slice();k.step='go';
+        if(!got.length){rn.task=null}}}
+    else if(k.step==='go'){const n=cratesAt(t).length;if(step(rn,crateSpot(t,Math.min(n,2)),dt,sp)){placeCrates(rn,t);t.crateInc-=k.items.length;rn.task=null}}
+  } else if(k.type==='pour'){
+    if(k.step==='check'){
+      if(rn.carry.length){k.step='goC';return}
+      const need=t.yield-emptyAt(t).length-t.crateInc;
+      if(need>0){const cs=findCrates(rn,need);if(!cs.length){rn.walking=false;return}
+        cs.forEach(c=>c.res=rn);k.items=cs;k.step='fetchC'}
+      else if(emptyAt(t).length>=t.yield)k.step='pour';
+      else{step(rn,pourSpot(t),dt,sp)}
+    } else if(k.step==='fetchC'){
+      if(step(rn,itemPos(k.items[0]),dt,sp)){const got=k.items.filter(c=>c.state==='free'||c.state==='tractor');
+        k.items.forEach(c=>c.res=null);got.forEach(c=>c.state='carried');rn.carry=got.slice();k.step=got.length?'goC':'check'}}
+    else if(k.step==='goC'){if(step(rn,crateSpot(t,Math.min(cratesAt(t).length,2)),dt,sp)){placeCrates(rn,t);k.step='check'}}
+    else if(k.step==='pour'){if(step(rn,pourSpot(t),dt,sp)){rn.busy=1.4*t.yield;rn.action='pour';
+      const mk=G.pickers.find(q=>q.linger===t);if(mk&&!t.mikoYell){t.mikoYell=1;rn.busy+=3;say(rn,pickLine(TXT.mikotenda,rn,0)||'',G.t,2.6);say(mk,pickLine((TXT.miko||[]).slice(1),mk,0)||'',G.t+1.5,2);mk.lingerUntil=G.t+3}}}
+  }
+}
+const cap=t=>(t.tarps.filter(Boolean).length+t.slotDone.filter(Boolean).length)/t.need;
+const openSlot=(t,s)=>!t.tarps[s]&&!t.slotRes[s]&&!t.slotDone[s];
+function placeCrates(rn,t){rn.carry.forEach(c=>{const n=cratesAt(t).length;const p=crateSpot(t,n);c.state='placed';c.tree=t;c.x=p.x;c.y=p.y;c.res=null});rn.carry=[]}
+function finish(rn){const k=rn.task;if(!k)return;const t=k.tree;
+  if(rn.action==='lay'){const it=rn.carry[0];rn.carry=[];it.state='laid';t.tarps[k.slot]=it;t.slotRes[k.slot]=null;rn.task=null;
+    if(t.state==='ready')t.state='picking';if(!t.tarps.some((_,i)=>openSlot(t,i)))G.queue=G.queue.filter(q=>q!==t)}
+  else if(rn.action==='pour'){
+    let n=t.yield;for(const c of emptyAt(t)){if(n<=0)break;c.full=true;c.kg=kgRand();c.tf=t.old?G.t-240/MINPS:G.t;c.z=t.z;n--}
+    emptyAt(t).forEach(c=>{c.tree=null;c.state='free';c.x+=0;});
+    t.tarps.filter(Boolean).forEach((tp,i)=>{tp.state='free';tp.x=t.x+t.S/2+14;tp.y=t.y-16+i*16});
+    t.tarps=Array(t.need).fill(null);t.slotDone=Array(t.need).fill(false);t.state='done';t.pourBy=null;rn.task=null}
+  rn.action=null}
+
+/* ---------- pomoć: tko uskače u koji posao ---------- */
+// dok Toni i Ive voze traktor: Ivana (ili stariji) s pomoći nosi tende, i sama bira maslinu
+const TEAM2=['Sina','Rino'],OLD=['Nikša','Neno'];
+function teamTick(){if(G.brk||G.stopped)return;
+  const busy=G.runners.every(r=>r.onT||r.away);
+  const pool=n=>people().find(p=>p.name===n&&p.kind==='p'&&!p.onT&&!p.special&&!p.kid);
+  if(!busy){G.team=null;return}
+  if(!G.team){let lead=pool('Ivana');let mate=TEAM2.map(pool).filter(Boolean).sort(()=>Math.random()-.5)[0];
+    const old=OLD.map(pool).filter(Boolean).sort(()=>Math.random()-.5);
+    if(!lead){lead=old.shift();}if(!mate)mate=old.shift();if(!lead&&mate){lead=mate;mate=null}
+    if(!lead)return;G.team=[lead,mate].filter(Boolean);
+    if(mate)say(lead,mate.name+', ajde tende!',G.t,2.4);toast(G.team.map(p=>p.name).join(' i ')+' nose tende dok je traktor vani')}
+  for(const h of G.team){if(h.helping||h.onT||h.special||h.dragT||h.away)continue;
+    assignRunner(h);if(h.task){h.helping=true;h.tree=null;h.cmd=null;h.chat=0;h.smoke=0;h.linger=null;h.grp=null}}}
+// kad nitko ne zada red, trkači nakon nekog vremena sami krenu (sporije nego kad ti rasporediš)
+function autoQueue(){if(G.clock>=15*60+30||G.brk||G.stopped||!G.cur||G.queue.some(t=>t.tarps.some((x,i)=>openSlot(t,i))))return;
+  const idle=G.pickers.filter(p=>p.idle).length,free=G.tarps.some(t=>(t.state==='free'||t.state==='tractor')&&!t.res);
+  if(!idle||!free){G.idleSince=0;return}if(!G.idleSince){G.idleSince=G.t;return}
+  if(G.t-G.idleSince<14)return;G.idleSince=0;
+  const ref=G.runners.find(r=>!r.onT)||(G.team&&G.team[0])||G.pickers[0];if(!G.selfT||G.t-G.selfT>60){G.selfT=G.t;toast('Nitko ne zadaje red, pa kreću sami')}const cand=G.trees.filter(t=>t.state==='ready'&&t.z===G.cur.z);const lf=cand.filter(t=>t.left);const c=lf.length?lf[0]:cand[Math.floor(Math.random()*cand.length)];if(c)G.queue.push(c)}
+// istresanje u kašete: ako Toni ili Ive nisu blizu, uskoči netko od pomoćnih
+const HELP=['Ivana','Sina','Rino','Nikša','Neno'];
+function pourTick(dt){if(G.brk||G.stopped)return;
+  for(const t of G.trees){if(t.state!=='picked'||t.pourBy){t.pw=0;continue}
+    t.pw=(t.pw||0)+dt;
+    const rnNear=G.runners.some(r=>!r.onT&&!r.away&&d2(r,t)<220);
+    if(t.pw<(rnNear?12:4))continue;
+    const h=G.pickers.filter(p=>HELP.includes(p.name)&&!p.away&&!p.onT&&!p.special&&!p.helping&&!p.dragT&&d2(p,t)<320).sort((a,b)=>d2(a,t)-d2(b,t))[0];
+    if(!h)continue;t.pourBy=h;h.task={type:'pour',tree:t,step:'check'};h.helping=true;h.tree=null;h.cmd=null;h.chat=0;h.smoke=0;h.linger=null;h.grp=null;t.pw=0}}
+// Ivana ponekad (oko 2 od 10 maslina) dođe pomoći s tendama
+function helperTick(){const h=G.pickers.find(p=>p.name==='Ivana');if(G.clock>=15*60+30||!h||h.helping||h.onT||h.special||G.brk||G.stopped)return;
+  const first=G.queue.find(t=>t.tarps.some((x,i)=>openSlot(t,i)));for(const t of first&&first.help?[first]:[]){const slot=t.tarps.map((_,i)=>i).find(s=>openSlot(t,s));if(slot===undefined){t.help=false;continue}
+    const tp=findTarp(h);if(!tp)return;tp.res=h;t.slotRes[slot]=h;h.task={type:'tarp',tree:t,slot,item:tp,step:'fetch'};h.helping=true;h.tree=null;h.cmd=null;h.chat=0;t.help=false;return}}
+// ako fali tenda: dvoje u blizini povuče postavljenu tendu na drugu stranu
+function dragTick(dt){if(G.brk||G.stopped)return;
+  for(const t of G.trees){if(t.state!=='picking'||t.dragBy)continue;const c=cap(t);
+    if(c>=1||t.progress<c-1e-6){t.capT=0;continue}
+    if(t.slotRes.some(Boolean)){t.capT=0;continue}
+    const freeTarp=G.tarps.some(tp=>(tp.state==='free'||(tp.state==='tractor'&&tractorFree()))&&!tp.res);
+    t.capT=(t.capT||0)+dt;if(freeTarp&&t.capT<8)continue;
+    const from=t.tarps.findIndex(Boolean),to=t.tarps.findIndex((x,i)=>!x&&!t.slotDone[i]);if(from<0||to<0)continue;
+    const two=G.pickers.filter(p=>!p.away&&!p.onT&&!p.special&&!p.helping&&!p.dragT&&!p.kid).sort((a,b)=>d2(a,t)-d2(b,t)).slice(0,2);
+    if(two.length<2)continue;t.dragBy=two;t.dragFrom=from;t.dragTo=to;t.dragW=0;
+    two.forEach((p,k)=>{p.dragT=t;p.dragK=k;p.tree=null;p.cmd=null;p.chat=0;p.smoke=0;p.linger=null});
+    say(two[0],'Ajmo povuć tendu!',G.t,2.2)}}
+function dragDo(p,dt){const t=p.dragT;
+  if(t.state!=='picking'||G.stopped){t.dragBy&&t.dragBy.forEach(q=>q.dragT=null);t.dragBy=null;return}
+  const a=tarpSpot(t,t.dragFrom),o=p.dragK?1:-1,goal={x:a.x+o*10,y:a.y+o*t.S*.45};
+  if(step(p,goal,dt,45)){p.walking=false;p.atDrag=true}
+  if(t.dragBy.every(q=>q.atDrag)){t.dragW+=dt;if(t.dragW>2.5){const tp=t.tarps[t.dragFrom];t.tarps[t.dragFrom]=null;t.slotDone[t.dragFrom]=true;t.tarps[t.dragTo]=tp;
+      if(!t.tarps.some((_,i)=>openSlot(t,i)))G.queue=G.queue.filter(q=>q!==t);
+      t.dragBy.forEach(q=>{q.dragT=null;q.atDrag=false});t.dragBy=null;t.capT=0}}}
+// svi poslovi pomoći, uvijek istim redom
+function jobsTick(dt){teamTick();autoQueue();helperTick();dragTick(dt);pourTick(dt)}
+/* ---------- berači ---------- */
+// marenda: svi oko kućice (dva reda okolo zidova)
+function houseSpots(n){const h=G.house,out=[];for(const m of [15,37]){const x0=h.x-m,y0=h.y-m,w=h.w+2*m,hh=h.h+2*m,L=2*(w+hh),k=Math.max(8,Math.round(L/24));
+  for(let j=0;j<k;j++){let d=j/k*L,x,y;if(d<w){x=x0+d;y=y0}else if((d-=w)<hh){x=x0+w;y=y0+d}else if((d-=hh)<w){x=x0+w-d;y=y0+hh}else{d-=w;x=x0;y=y0+hh-d}
+    if(Math.hypot(x-527,y-638)<20)continue;out.push({x,y})}if(out.length>=n)break}return out}
+function brkSpot(p){const all=people();const i=all.indexOf(p),n=all.length;
+  if(G.brk==='marenda'){const sp=houseSpots(n);return sp[i%sp.length]}
+  const c=G.brk==='marenda'?G.table:G.drink;const a=i/n*Math.PI*2;const R=G.brk==='marenda'?62:46;
+  return {x:c.x+Math.cos(a)*R,y:c.y+Math.sin(a)*R*.8}}
+// besposleni stoje gdje jesu; tko je blizu, spoji se u grupicu (najviše dvije)
+function idleGroups(){G.grpT=G.t+5;const idle=G.pickers.filter(q=>!q.away&&!q.onT&&!q.tree&&!q.special&&!q.helping&&!q.dragT&&!q.chat);
+  idle.forEach(q=>q.grp=null);if(idle.length<2)return;
+  let a=idle[0],b=idle[0],bd=-1;for(const x of idle)for(const y of idle){const d=d2(x,y);if(d>bd){bd=d;a=x;b=y}}
+  const seeds=bd>140?[a,b]:[a];const gs=seeds.map(s0=>({x:s0.x,y:s0.y,m:[],r:rnd(0,6)}));
+  for(const q of idle){let best=gs[0],dd=1e9;for(const g of gs){const d=Math.hypot(q.x-g.x,q.y-g.y);if(d<dd){dd=d;best=g}}if(dd<220)best.m.push(q)}
+  for(const g of gs){if(g.m.length<2){g.m.forEach(q=>q.grp=null);continue}g.x=g.m.reduce((s,q)=>s+q.x,0)/g.m.length;g.y=g.m.reduce((s,q)=>s+q.y,0)/g.m.length;g.m.forEach(q=>q.grp=g)}}
+function choosePicker(p){let best=null,bs=1e9;
+  for(const t of G.trees){if(t.state!=='picking'||t.progress>=cap(t)-1e-6)continue;
+    const n=G.pickers.filter(q=>q!==p&&q.tree===t).length;
+    const s=d2(p,t)/90+n*1.3;if(s<bs){bs=s;best=t}}
+  if(best){p.tree=best;p.ang=rnd(0,Math.PI*2)}}
+function updPicker(p,dt){
+  if(p.away)return;
+  if(p.onT){updCrew(p,dt);return}
+  if(p.dragT){dragDo(p,dt);return}
+  if(p.linger){if(p.linger.state==='done'||G.brk||G.stopped||(p.lingerUntil&&G.t>p.lingerUntil)){p.linger=null;p.lingerUntil=0}else{p.walking=false;return}}
+  if(p.smoke>0){p.smoke-=dt;p.walking=false;return}
+  if(p.name==='Nikša'&&!G.brk&&!G.stopped){if(!p.nextSmoke)p.nextSmoke=G.t+rnd(40,70);if(G.t>p.nextSmoke&&p.tree){p.nextSmoke=G.t+rnd(70,110);p.smoke=8;p.tree=null;say(p,'(pali cigaretu)',G.t,8);return}}
+  if(p.helping){if(G.stopped){dropCarry(p);p.task=null;p.busy=0;p.helping=false}else if(!p.task&&!(p.busy>0)){p.helping=false}else{updRunner(p,dt);return}}
+  const sp=40*p.skill;
+  if(G.stopped){step(p,{x:G.table.x-50+(p.i%5)*25,y:G.table.y+30+Math.floor(p.i/5)*22},dt,sp);return}
+  if(p.special==='cook'){p.tree=null;step(p,{x:G.house.x+30+p.i%2*40,y:G.house.y+G.house.h+12},dt,sp);return}
+  if(p.special==='fetch'){p.tree=null;
+    if(p.fstep!=='back'){if(step(p,{x:G.house.x+G.house.w-20,y:G.house.y+G.house.h+12},dt,sp*1.2))p.fstep='back';return}
+    const ws=G.pickers.filter(q=>!q.away&&!q.onT&&q!==p&&q.special!=='cook');if(ws.length&&p.fstep==='back'&&!p.dsT){p.dsT=1;G.drink={x:ws.reduce((a,q)=>a+q.x,0)/ws.length,y:ws.reduce((a,q)=>a+q.y,0)/ws.length}}
+    if(step(p,G.drink,dt,sp*1.1)){p.special=null;p.dsT=0;G.brk='pice';G.brkEnd=G.clock+30;toast('Stiglo je piće! Pauza pola sata.')}return}
+  if(G.brk){p.tree=null;p.cmd=null;step(p,brkSpot(p),dt,sp);return}
+  if(p.chat>0){p.chat-=dt;p.tree=null;if(p.chatPos)step(p,p.chatPos,dt,sp*.6);return}
+  if(Math.random()<dt*.01*(p.kid?4:p.dob==='oko 70'?1.5:1)&&!p.cmd){p.chat=rnd(5,10);p.tree=null;
+    const o=G.pickers[Math.floor(rnd(0,G.pickers.length))];p.chatPos={x:o.x+rnd(-25,25),y:o.y+rnd(-25,25)};p.talk=TALK[Math.floor(rnd(0,TALK.length))];return}
+  if(p.cmd){const t=p.cmd;
+    if(t.state==='picked'||t.state==='done'){p.cmd=null}
+    else if(t.state!=='picking'||t.progress>=cap(t)-1e-6){p.tree=null;step(p,{x:t.x+Math.cos(p.ang)*(t.S/2+18),y:t.y+Math.sin(p.ang)*(t.S/2+18)},dt,sp);return}
+    else {p.tree=t;p.cmd=null}}
+  if(p.tree&&(p.tree.state!=='picking'||p.tree.progress>=cap(p.tree)-1e-6))p.tree=null;
+  if(!p.tree)choosePicker(p);
+  const t=p.tree;
+  if(!t){ // nema cerade: pričaju
+    if(!p.idle||!p.grp||G.t>(G.grpT||0)){if(G.t>(G.grpT||0))idleGroups()}
+    p.idle=true;const g=p.grp;if(g){const m=g.m.indexOf(p),a=m/g.m.length*6.28+g.r,R=12+g.m.length*5;step(p,{x:g.x+Math.cos(a)*R,y:g.y+Math.sin(a)*R},dt,sp*.35)}else p.walking=false;return}
+  p.idle=false;
+  const pos={x:t.x+Math.cos(p.ang)*(t.r+5),y:t.y+Math.sin(p.ang)*(t.r+5)};
+  if(step(p,pos,dt,sp)){p.walking=false;t.progress=Math.min(cap(t),t.progress+dt*p.skill/t.work);
+    if(t.progress>=1-1e-6){t.progress=1;t.state='picked';const mk=G.pickers.find(q=>q.name==='Miko'&&q.tree===t);G.pickers.forEach(q=>{if(q.tree===t)q.tree=null});if(mk&&Math.random()<.6){mk.linger=t;mk.walking=false}}}
+}
+
+/* ---------- traktor ---------- */
+function groupStops(items){const stops=[];
+  for(const it of items){let s=stops.find(s=>Math.hypot(s.x-it.x,s.y-it.y)<45);
+    if(!s){s={x:it.x,y:it.y,items:[]};stops.push(s)}s.items.push(it)}
+  const out=[];let cur={x:G.tractor.x,y:G.tractor.y};
+  while(stops.length){let bi=0,bd=1e9;stops.forEach((s,i)=>{const d=d2(cur,s);if(d<bd){bd=d;bi=i}});cur=stops.splice(bi,1)[0];out.push(cur)}
+  return out}
+function collect(final){
+  const items=G.crates.filter(c=>c.state==='placed'&&c.full&&!c.res);
+  if(final)items.push(...G.tarps.filter(t=>t.state==='free'&&!t.res),...G.crates.filter(c=>(c.state==='free'||(c.state==='placed'&&!c.full))&&!c.res));
+  const r=groupStops(items);
+  if(!r.length&&!final&&!G.crates.some(c=>c.full&&c.state==='tractor')){toast('Nema punih kašeta za pokupiti');return}
+  r.push({x:PRZ.x-50,y:PRZ.y-34,items:[],unload:true});
+  if(final)r.push({x:G.home.x,y:G.home.y,items:[],home:true});
+  G.tractor.route=r;G.tractor.final=final;
+}
+// vozi Ive; ako ga nema, jedan od braće (nasumce za taj dan). Tovare Dario i Toni; ako nema nikoga, vozač tovari sam (sporije)
+function crewT(){const all=people();if(!G.sub)G.sub=['Nikša','Neno','Pero'].sort(()=>Math.random()-.5);const dr=all.find(p=>p.name==='Ive')||G.sub.map(n=>all.find(p=>p.name===n)).find(Boolean)||G.runners[0]||all.find(p=>!p.kid);const tr=G.tractor;
+  if(tr.route.length?tr.route.every(s=>s.man||s.solo):(tr.sel||tool==='t'))return {dr,ld:[]};
+  return {dr,ld:['Dario','Toni'].map(n=>all.find(p=>p.name===n)).filter(p=>p&&p!==dr)}}
+function cancelTask(rn){const k=rn.task;if(k){const t=k.tree;
+    if(k.type==='tarp'){if(t&&t.slotRes[k.slot]===rn)t.slotRes[k.slot]=null;if(k.item&&k.item.res===rn)k.item.res=null}
+    if(k.type==='move'||k.type==='haul'||k.type==='stow'){if(k.item&&k.item.res===rn)k.item.res=null}
+    if(k.type==='crate'){(k.items||[]).forEach(c=>{if(c.res===rn)c.res=null});if(t)t.crateInc=Math.max(0,t.crateInc-(k.items||[]).length)}
+    if(k.type==='pour'){if(t&&t.pourBy===rn)t.pourBy=null;(k.items||[]).forEach(c=>{if(c.res===rn)c.res=null})}}
+  rn.task=null;rn.busy=0;rn.action=null;rn.helping=false;if(rn.carry.length)dropCarry(rn)}
+function crewTick(){const tr=G.tractor,active=tr.route.length>0||((!!tr.sel||tool==='t')&&!G.stopped),{dr,ld}=crewT();
+  for(const p of allP()){if(p.onT&&(!active||(p!==dr&&!ld.includes(p))))p.onT=false}
+  for(const p of [dr,...ld]){if(!p)continue;if(active&&!p.onT){cancelTask(p);p.tree=null;p.cmd=null;p.chat=0;p.onT=true}if(!active&&p.onT)p.onT=false}
+  if(active&&!tr.wasActive&&dr&&ld.length){const L=TXT.traktor||[];say(dr,pickOwn(L,dr,0)||tx(L[0]||''),G.t,2.4);
+    ld.forEach((q,i)=>say(q,pickOwn(L.slice(1),q,i)||'',G.t+1.3+i*1.1,2));
+    const h=people().find(q=>q.name===G.host&&!q.onT);if(h)say(h,pickLine(TXT.domacin,h,0)||'',G.t+3.6,2.6)}
+  tr.wasActive=active;if(!active)tr.boarded=false}
+function updCrew(p,dt){const tr=G.tractor,sp=p.kind==='r'?115:75,{dr,ld}=crewT();
+  if(G.brk&&!tr.route.length){step(p,brkSpot(p),dt,sp*.6);return}
+  if(p===dr){if(!tr.boarded){if(step(p,tr,dt,sp))tr.boarded=true}else if(tr.solo&&tr.wait>0){const a=tr.ang+Math.PI/2;step(p,{x:tr.x-Math.cos(tr.ang)*40+Math.cos(a)*22,y:tr.y-Math.sin(tr.ang)*40+Math.sin(a)*22},dt,sp*.6)}else{if(d2(p,tr)>8){step(p,tr,dt,sp)}else{p.x=tr.x;p.y=tr.y;p.walking=false}}return}
+  const k=ld.indexOf(p),off=(k?1:-1)*30,a=tr.ang+Math.PI/2;
+  step(p,{x:tr.x-Math.cos(tr.ang)*45+Math.cos(a)*off,y:tr.y-Math.sin(tr.ang)*45+Math.sin(a)*off},dt,sp)}
+function credit(){const {dr,ld}=crewT();if(!ld.length){if(dr){G.loaded=G.loaded||{};G.loaded[dr.name]=(G.loaded[dr.name]||0)+1}return}const toni=ld.find(p=>p.name==='Toni'),oth=ld.find(p=>p.name!=='Toni');
+  const who=toni&&oth?(Math.random()<.62?toni:oth):ld[0];G.loaded=G.loaded||{};G.loaded[who.name]=(G.loaded[who.name]||0)+1;G.tractor.loadAnim=G.t+.8}
+function manualLoad(dt){const tr=G.tractor;
+  // vožnja preko zaostale tende ili pune kašete: traktor je sam pokupi
+  if(tr.boarded){let n=0;for(const tp of G.tarps)if(tp.state==='free'&&!tp.res&&d2(tp,tr)<34){tp.state='tractor';n++}
+    for(const c of G.crates)if(c.state==='placed'&&c.full&&!c.res&&!(c.tree&&c.tree.pourBy)&&d2(c,tr)<34){c.state='tractor';c.tree=null;credit();n++}
+    if(n)tr.loadAnim=G.t+.6}
+  tr.lt=(tr.lt||0)+dt;if(tr.lt>.5){tr.lt=0;const {ld}=crewT();
+    if(ld.some(q=>d2(q,tr)<90)){const c=G.crates.find(c=>c.state==='placed'&&c.full&&!c.res&&d2(c,tr)<65);if(c){c.state='tractor';c.tree=null;credit()}}
+    if(Math.hypot(tr.x-(PRZ.x-50),tr.y-(PRZ.y-34))<85&&G.crates.some(c=>c.full&&c.state==='tractor')){unload();toast('Kašete istovarene na prilazu')}}}
+function updTractor(dt){const tr=G.tractor;
+  // pred kamion: u 15:40 traktor prekida skupljanje i vozi ravno na prilaz
+  if(!tr.final&&G.clock>=15*60+40&&!tr.cut&&tr.route.some(s=>!s.unload&&!s.man)&&G.crates.some(c=>c.full&&c.state==='tractor')){tr.cut=1;tr.route=tr.route.filter(s=>s.unload);if(!tr.route.length)tr.route=[{x:PRZ.x-50,y:PRZ.y-34,items:[],unload:true}];toast('Kamion stiže: traktor vozi kašete na prilaz')}
+  if(J.on&&tool==='t'){if(tr.route.length&&!tr.final)tr.route=[];if(tr.boarded&&!G.stopped){const m=Math.min(1,Math.hypot(J.dx,J.dy)/40);if(m>.15)steer(tr,kamKut()+Math.atan2(J.dy,J.dx)+Math.PI/2,95*m,dt);manualLoad(dt)}return}
+  if(!tr.route.length)return;
+  if(!tr.boarded)return;
+  if(tr.route[0].man)manualLoad(dt);
+  const s=tr.route[0];
+  if(tr.wait>0){if(s.items.length)tr.loadAnim=G.t+.4;if(!(s.items.length&&crewT().ld.some(q=>d2(q,tr)>75)))tr.wait-=dt;if(tr.wait<=0){s.items.forEach(it=>{if(!it.res&&it.state!=='carried'){it.state='tractor';it.tree=null;if(it.k==='crate'&&it.full)credit()}});if(s.unload)unload();tr.route.shift();
+      if(!tr.route.length&&tr.final)tr.done=true}return}
+  const dx=s.x-tr.x,dy=s.y-tr.y,d=Math.hypot(dx,dy);
+  if(!s.t0)s.t0=G.t;
+  const pend=s.path&&s.path.length<=1&&s.path[0]&&Math.hypot(s.path[0].x-tr.x,s.path[0].y-tr.y)<14;
+  if(d<10||(d<40&&tr.slow>G.t)||(pend&&d<70)||G.t-s.t0>60){const solo=!crewT().ld.length;tr.wait=s.unload?(solo?3:1):s.items.length?(solo?1.2+1.6*s.items.filter(it=>it.k==='crate').length:0.6):0.01;tr.solo=solo&&s.items.length>0;return}
+  if(!s.path){s.path=findPath(tr,s);if(!s.path){s.path=[];tr.wait=0.01;return}}while(s.path.length>1&&Math.hypot(s.path[0].x-tr.x,s.path[0].y-tr.y)<14)s.path.shift();
+  const wp=s.path[0]||s;if(tr.slow>G.t&&G.t-(s.rp||0)>2){s.rp=G.t;s.path=findPath(tr,s)||[]}
+  steer(tr,Math.atan2(wp.y-tr.y,wp.x-tr.x),Math.min(85,d*4),dt)}
+
+const PRZ={x:790,y:676};
+// traktor: zaobilazi suhozide, kućicu, česminu, komin i gomile; kroz masline i kolce prolazi
+const FENCE=[[195,70],[420,45],[700,60],[1040,100],[975,300],[880,470],[825,620],[825,760],[880,900],[935,1030],[895,1200],[760,1345],[610,1430],[430,1335],[250,1215],[95,1060],[65,820],[165,630],[175,330]];
+const PRIL=[[515,548],[855,590],[835,745],[530,690]];
+const WALLS=(()=>{const w=[];for(let i=0;i<FENCE.length;i++){const a=FENCE[i],b=FENCE[(i+1)%FENCE.length];
+  if(a[0]===825&&b[0]===825){w.push([825,620,825,640],[825,694,825,760])}else w.push([a[0],a[1],b[0],b[1]])}
+  w.push([530,690,752,730]);return w})(); // suhozid ispod prilaza; prolaz za traktor je desno, uz vanjski zid
+const HOUSE={x:545,y:608,w:68,h:62},ROUND=[[652,652,10],[527,638,10]]; // česmina (deblo), komin
+function inPolyG(x,y,p){let o=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)o=!o}return o}
+function segD(x,y,[a,b,c,d]){const L=(c-a)**2+(d-b)**2;let t=L?((x-a)*(c-a)+(y-b)*(d-b))/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a-t*(c-a),y-b-t*(d-b))}
+// slobodno mjesto za središte traktora uz zadani razmak
+// kolci između polja: traktor prolazi tek kad su oba polja otvorena (trenutno ili već obrano); prilaz je uvijek otvoren
+const KOLCI=[{a:'g',b:'s',p:[[166,600],[515,548]]},{a:'g',b:'p',p:[[515,548],[842,590]]},{a:'s',b:'d',p:[[198,1160],[334,1113],[476,1130],[567,1104],[645,1039],[736,1016],[866,1010],[907,962]]}];
+let DYNW=[];
+function fieldOpenZ(z){if(z==='p')return true;if(G&&G.cur&&G.cur.z===z)return true;return !!G&&!G.trees.some(t=>t.z===z&&t.state!=='done')}
+function calcFences(){DYNW=[];for(const k of KOLCI){if(fieldOpenZ(k.a)&&fieldOpenZ(k.b))continue;for(let i=0;i<k.p.length-1;i++)DYNW.push([...k.p[i],...k.p[i+1]])}}
+function freeAt(x,y,m){if(!(inPolyG(x,y,FENCE)||inPolyG(x,y,PRIL)))return false;
+  for(const w of DYNW)if(segD(x,y,w)<2+m)return false;
+  for(const w of WALLS)if(segD(x,y,w)<10+m)return false;
+  if(x>HOUSE.x-2-m&&x<HOUSE.x+HOUSE.w+2+m&&y>HOUSE.y-2-m&&y<HOUSE.y+HOUSE.h+2+m)return false;
+  for(const[cx,cy,r]of ROUND)if(Math.hypot(x-cx,y-cy)<r+8+m)return false;
+  for(const[gx,gy,a,b]of GOM)if(((x-gx)/(a+8+m))**2+((y-gy)/(b+8+m))**2<1)return false;return true}
+const CS=10,GW=Math.ceil(W/CS),GH=Math.ceil(H/CS);let NAV=null;
+function buildNav(){calcFences();NAV={soft:new Uint8Array(GW*GH),hard:new Uint8Array(GW*GH)};
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=i*CS+CS/2,y=j*CS+CS/2;NAV.hard[j*GW+i]=freeAt(x,y,4)?1:0;NAV.soft[j*GW+i]=NAV.hard[j*GW+i]&&freeAt(x,y,14)?1:0}}
+const cellOf=(x,y)=>[Math.max(0,Math.min(GW-1,Math.floor(x/CS))),Math.max(0,Math.min(GH-1,Math.floor(y/CS)))];
+const hardFree=(x,y)=>{const[i,j]=cellOf(x,y);return NAV.hard[j*GW+i]===1};
+function nearFree(i,j,g){if(g[j*GW+i])return [i,j];for(let r=1;r<40;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GH&&g[b*GW+a])return [a,b]}return [i,j]}
+function lineFree(a,b,g){const L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(L/5);for(let k=1;k<n;k++){const[i,j]=cellOf(a.x+(b.x-a.x)*k/n,a.y+(b.y-a.y)*k/n);if(!g[j*GW+i])return false}return true}
+function findPath(from,to){if(!NAV)buildNav();const g=NAV.soft;
+  const [si,sj]=nearFree(...cellOf(from.x,from.y),g),[ti,tj]=nearFree(...cellOf(to.x,to.y),g);
+  const N=GW*GH,gs=new Float32Array(N).fill(1e9),par=new Int32Array(N).fill(-1),closed=new Uint8Array(N);
+  const heap=[],push=(k,f)=>{heap.push([f,k]);let c=heap.length-1;while(c){const p=(c-1)>>1;if(heap[p][0]<=heap[c][0])break;[heap[p],heap[c]]=[heap[c],heap[p]];c=p}},
+    pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let c=0;for(;;){const l=2*c+1,r=l+1;let m=c;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===c)break;[heap[m],heap[c]]=[heap[c],heap[m]];c=m}}return top};
+  const s0=sj*GW+si,t0=tj*GW+ti,hh=(i,j)=>{const dx=Math.abs(i-ti),dy=Math.abs(j-tj);return dx+dy-.586*Math.min(dx,dy)};
+  gs[s0]=0;push(s0,hh(si,sj));let found=false;
+  while(heap.length){const [,k]=pop();if(closed[k])continue;closed[k]=1;if(k===t0){found=true;break}const i=k%GW,j=(k/GW)|0;
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(a<0||b<0||a>=GW||b>=GH)continue;const q=b*GW+a;if(!g[q]||closed[q])continue;
+      if(di&&dj&&(!g[j*GW+a]||!g[b*GW+i]))continue;const ng=gs[k]+(di&&dj?1.414:1);if(ng<gs[q]){gs[q]=ng;par[q]=k;push(q,ng+hh(a,b))}}}
+  if(!found)return null;
+  const pts=[];for(let k=t0;k!==-1;k=par[k])pts.push({x:(k%GW)*CS+CS/2,y:((k/GW)|0)*CS+CS/2});pts.reverse();
+  // izravnaj put: preskoči točke dok je put slobodan
+  const out=[];let cur={x:from.x,y:from.y},k=0;while(k<pts.length){let far=k;for(let m=pts.length-1;m>k;m--)if(lineFree(cur,pts[m],g)){far=m;break}cur=pts[far];out.push(cur);k=far+1}
+  if(freeAt(to.x,to.y,4))out.push({x:to.x,y:to.y});return out}
+function steer(tr,dirAng,sp,dt){
+  const tg=dirAng;let da=tg-tr.ang;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;tr.ang+=da*Math.min(1,dt*5);
+  if(!NAV)buildNav();const ox=tr.x,oy=tr.y,f=tr.slow>G.t?.45:1;tr.x+=Math.cos(tr.ang)*sp*f*dt;tr.y+=Math.sin(tr.ang)*sp*f*dt;
+  // udar u zid, kućicu, česminu ili gomilu: ne prolazi, klizi uz rub ako može
+  if(!hardFree(tr.x,tr.y)){if(hardFree(tr.x,oy))tr.y=oy;else if(hardFree(ox,tr.y))tr.x=ox;else{tr.x=ox;tr.y=oy}tr.slow=G.t+.35}
+  tr.x=Math.max(40,Math.min(W-40,tr.x));tr.y=Math.max(40,Math.min(H-40,tr.y))}
+function toPrilaz(c){const k=G.crates.filter(x=>x.state==='prilaz').length,l=k>>2,lay=k%4;c.state='prilaz';c.lay=lay;c.td=G.t;c.res=null;c.tree=null;c.x=PRZ.x-(l%8)*12.5;c.y=PRZ.y+10+Math.floor(l/8)*9}
+function unload(){let k=G.crates.filter(c=>c.state==='prilaz').length;
+  for(const c of G.crates)if(c.full&&c.state==='tractor'){const l=k>>2,lay=k%4;c.state='prilaz';c.lay=lay;c.td=G.t;c.x=PRZ.x-(l%8)*12.5;c.y=PRZ.y+10+Math.floor(l/8)*9;k++}}
+const TRUCK=[[1130,-20],[1080,90],[1046,180],[1005,302],[925,458],[866,572],[862,664]],VAN=[[862,664],[860,752],[904,866],[968,1030],[937,1209]];
+function callTruck(){if(G.truck)return;G.truck={i:1,x:TRUCK[0][0],y:TRUCK[0][1],ang:2,st:'in',w:0,n:0,path:TRUCK};toast('Stiže kamion po kašete s prilaza!')}
+function updTruck(dt){const k=G.truck;if(!k||k.gone)return;
+  if(k.st==='load'){k.w+=dt;if(k.w>2.5&&(!G.tractor.route.length||k.w>25)){const cs=G.crates.filter(c=>c.state==='prilaz');cs.forEach(c=>c.state='truck');k.n=cs.length;
+      toast('Kamion je utovario '+k.n+' kašeta');k.st='out';k.path=VAN;k.i=1}return}
+  const [px,py]=k.path[k.i],dx=px-k.x,dy=py-k.y,d=Math.hypot(dx,dy);
+  if(d<3){k.i++;if(k.i>=k.path.length){if(k.st==='in'){k.st='load';k.w=0}else{k.gone=true;endGame()}}return}
+  const tgt=Math.atan2(dy,dx);let da=tgt-k.ang;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;k.ang+=da*Math.min(1,dt*4);
+  const m=Math.min(d,130*dt);k.x+=dx/d*m;k.y+=dy/d*m}
+/* ---------- tok igre ---------- */
+function update(dt){
+  G.t+=dt;
+  if(!G.nextG)G.nextG=G.t+rnd(8,14);
+  if(!G.nextM)G.nextM=G.t+rnd(20,30);
+  if(!G.mikoAt)G.mikoAt=G.t+rnd(60,150);
+  const miko=people().find(q=>q.name==='Miko')||G.runners[0];
+  if(G.t>=G.nextM&&!G.stopped&&!G.brk&&(TXT.miko||[]).length){G.nextM=G.t+rnd(25,40);
+    const ps=G.pickers.filter(p=>!p.special&&p!==miko).sort((x,y)=>d2(x,miko)-d2(y,miko));
+    const a=ps.find(p=>okFor(TXT.miko[0],p));
+    if(a&&!(a.sayTo>G.t)){say(a,tx(TXT.miko[0]),G.t,2.4);const b=ps.find(p=>p!==a);if(b&&TXT.miko.length>1&&Math.random()<.6)say(b,pickLine(TXT.miko.slice(1),b,rnd(0,9)),G.t+1.6,1.8)}}
+  if(!G.mikoDone&&G.t>=G.mikoAt&&!G.brk&&!G.stopped&&(TXT.jednom||[]).length){G.mikoDone=1;
+    const r=G.runners.filter(q=>q!==miko).sort((x,y)=>d2(x,miko)-d2(y,miko)).find(q=>pickLine(TXT.jednom,q,0))||G.runners.find(q=>q!==miko);
+    if(r)say(r,pickLine(TXT.jednom,r,rnd(0,9)),G.t,4)}
+  if(!G.gAt)G.gAt=4+Math.floor(Math.random()*2);
+  if(!G.gDone&&!G.stopped&&!G.brk&&(TXT.google||[]).length&&G.trees.filter(t=>t.state==='done').length>=G.gAt){
+    const ps=people().filter(p=>!p.special&&!p.onT&&okFor(TXT.google[0],p));const a=ps[Math.floor(rnd(0,ps.length))];
+    if(a){G.gDone=1;say(a,tx(TXT.google[0]),G.t,2.4);const echo=TXT.google.length>1?TXT.google.slice(1):[TXT.google[0]];
+      people().filter(q=>q!==a&&!q.special&&!q.onT).sort((x,y)=>d2(x,a)-d2(y,a)).slice(0,4).forEach((q,i)=>{say(q,pickLine(echo,q,i)||tx(echo[echo.length-1]),G.t+1.1+i*.8,1.9)})}}
+  if(!G.stopped){G.clock+=dt*MINPS;dayEvents()}
+    if(!G.stopped&&!G.brk&&!G.tractor.route.length&&!G.tractor.sel&&G.t>(G.autoNext||0)){G.autoNext=G.t+3;
+    const n=G.crates.filter(c=>c.state==='placed'&&c.full&&!c.res).length+G.crates.filter(c=>c.full&&c.state==='tractor').length;
+    if(G.clock>=15*60&&!G.ev.t15){G.ev.t15=1;if(n){collect(false);toast('15 h: traktor sam kreće u turu po kašete')}}}
+  const cf=fieldOpen(G.trees);if(G.cur&&cf!==G.cur){NAV=null;toast(cf?G.cur.ime+' obrano! Otvara se '+cf.ime+'.':'Sva tri polja su obrana!');G.cur=cf;$('modeName').textContent='Dan '+G.day+' · '+(cf?cf.ime:'sve obrano')}
+  mojaBerba(dt);crewTick();jobsTick(dt);G.runners.forEach(r=>updRunner(r,dt));G.pickers.forEach(p=>updPicker(p,dt));updTractor(dt);updTruck(dt);
+  const allDone=G.trees.every(t=>t.state==='done');
+  if(!G.stopped&&allDone&&G.runners.every(r=>!r.task&&!r.carry.length)){
+    G.stopped=true;toast('Sve obrano! Traktor kupi kašete i tende');G.tractor.route=[];collect(true)}
+  if(G.tractor.done&&!G.over){
+    const left=G.tarps.some(t=>t.state!=='tractor')||G.crates.some(c=>c.full&&c.state!=='tractor'&&c.state!=='prilaz');
+    if(left){G.tractor.done=false;collect(true)}else{G.tractor.done=false;callTruck()}}
+  const idle=G.pickers.filter(p=>p.idle&&!p.chat).length;
+  if(!G.brk&&!G.stopped&&idle>=5&&G.t-G.lastIdleToast>14&&G.t>4){G.lastIdleToast=G.t;toast(idle+' berača čeka tendu i priča')}
+}
+function dayEvents(){const c=G.clock,e=G.ev;
+  if(c>=10*60+30&&!e.cook){e.cook=1;const hp=LIK[G.host]||{};const want=[hp.partner,G.host].filter(Boolean);const pref=people().filter(p=>p.kind==='p'&&want.includes(p.name));const ps=pref.concat(people().filter(p=>p.kind==='p'&&!p.kid&&!pref.includes(p)&&!p.onT).sort(()=>Math.random()-.5)).slice(0,2);ps.forEach(p=>p.special='cook');toast(ps[0].name+' i '+ps[1].name+' idu spremati marendu')}
+  if(c>=10*60+45&&!e.kom){e.kom=1;const ck=G.pickers.filter(p=>p.special==='cook');const sp=ck.find(p=>p.name===G.host)||ck[0];if(sp)say(sp,pickOwn(TXT.komin,sp,0),G.t,3.5);toast('Komin se dimi, peče se meso')}
+  if(c>=11*60&&!e.mar){e.mar=1;G.brk='marenda';{const tr=G.tractor;tr.sel=false;if(tool==='t')setTool('r');if(!tr.final){const u=tr.route.filter(s=>s.unload);tr.route=u.length?u:G.crates.some(c=>c.full&&c.state==='tractor')?[{x:PRZ.x-50,y:PRZ.y-34,items:[],unload:true}]:[];
+    // Ive završi turu i parkira traktor kod kućice, pa tek onda jede
+    if(d2(tr,G.home)>40){tr.route.push({x:G.home.x,y:G.home.y,items:[],man:true,park:true});if(!tr.boarded){const {dr}=crewT();if(dr)dr.onT=true}}}}G.brkEnd=12*60;toast('Marenda u kućici!');G.pickers.filter(p=>p.special==='cook').forEach((p,i)=>say(p,pickOwn(TXT.obid,p,i),G.t+i*1.2,3.5))}
+  if(G.brk==='marenda'&&c>=G.brkEnd){G.brk=null;G.pickers.forEach(p=>{if(p.special==='cook')p.special=null});toast('Nazad na posao')}
+  if(c>=13*60+30&&!e.drink){e.drink=1;const ps=people().filter(p=>p.kind==='p'&&!p.special&&!p.onT&&!p.helping&&!p.dragT);const p=ps.find(q=>q.name==='Ivana')||ps[Math.floor(rnd(0,ps.length))];if(p)p.special='fetch';if(p){p.fstep='go';toast(p.name+' ide do kućice po piće')}}
+  if(G.brk==='pice'&&c>=G.brkEnd){G.brk=null;toast('Gotova pauza, beremo')}
+  if(c>=14*60&&!e.kids){e.kids=1;const ks=G.pickers.filter(p=>p.away);if(ks.length){ks.forEach(p=>p.away=false);toast('Stigla su djeca iz škole: '+ks.map(p=>p.name).join(', '))}}
+  if(c>=15*60+30&&!e.warn){e.warn=1;toast('15:30: nove tende se više ne postavljaju. Dovrši i vozi kašete na prilaz, kamion je u 16 h.')}
+  if(c>=16*60&&!G.stopped){G.stopped=true;G.brk=null;G.pickers.forEach(p=>p.special=null);
+    G.runners.forEach(r=>{dropCarry(r);r.task=null;r.busy=0});
+    G.trees.forEach(t=>{t.tarps.forEach(tp=>{if(tp){tp.state='free';tp.x=t.x+t.S/2+14;tp.y=t.y}});t.tarps=Array(t.need).fill(null);t.slotRes=Array(t.need).fill(null);t.slotDone=Array(t.need).fill(false);t.dragBy=null;t.pourBy=null;t.crateInc=0});G.pickers.forEach(p=>{p.dragT=null;p.atDrag=false});
+    G.tarps.forEach(t=>t.res=null);G.crates.forEach(c=>c.res=null);
+    callTruck()}
+}
+function oilZ(cs,z){const o=oil(cs),f=FIELDS.find(f=>f.z===z);const pct=Math.max(8.5,Math.min(18.9,o.pct+(f?f.bon:0)));return {pct,kg:kgOf(cs)*pct/100,bonus:o.bonus}}
+function endGame(){G.over=true;TUT=null;tutShow();
+  const SV=G.sv,cs=G.crates.filter(c=>c.state==='truck'),miss=G.crates.filter(c=>c.full&&c.state!=='truck').length;
+  const todayDone=G.trees.filter(t=>t.state==='done'&&!SV.done.includes(t.id));
+  // obrano a neistreseno, ili napola obrano: nastavlja se sutra (te masline su starije, ulje slabije)
+  SV.part={};G.trees.forEach(t=>{if(t.state==='picked'||(t.state!=='done'&&t.progress>0.01))SV.part[t.id]=Math.min(1,t.progress)});
+  let rows='';const day={day:G.day,host:G.host,f:{}};
+  for(const f of FIELDS){const zc=cs.filter(c=>c.z===f.z);if(!zc.length)continue;const kg=kgOf(zc),o=oilZ(zc,f.z);
+    SV.tally[f.z].kg+=kg;SV.tally[f.z].oil+=o.kg;day.f[f.z]={kg:Math.round(kg),pct:+o.pct.toFixed(1)};
+    rows+=`<tr><td>${f.ime}</td><td>${zc.length}</td><td>${Math.round(kg)} kg</td><td>${f1(o.pct)} %</td></tr>`}
+  SV.done=[...new Set(SV.done.concat(todayDone.map(t=>t.id)))];SV.hist.push(day);SV.day=G.day+1;writeSave(SV);
+  const left=G.trees.filter(t=>!SV.done.includes(t.id)).length,o=oil(cs),last=!left||G.day>=3;if(last){SV.day=4;writeSave(SV)}
+  const brothers=FIELDS.map(f=>{const T=SV.tally[f.z];return {f,kg:T.kg,pct:T.kg?T.oil/T.kg*100:0,l:T.oil/0.916}});
+  const rank=brothers.slice().sort((a,b)=>b.kg-a.kg);
+  const bt=`<table class="et"><tr><th>Brat</th><th>Ubrano</th><th>Ulje</th><th>Litara</th></tr>${rank.map(b=>`<tr><td>${b.f.v}</td><td>${Math.round(b.kg)} kg</td><td>${b.kg?f1(b.pct)+' %':'nema'}</td><td>${b.kg?Math.round(b.l):'nema'}</td></tr>`).join('')}</table>`;
+  const lp=G.loaded&&Object.keys(G.loaded).length?'<p class="sm">Kašete utovarili: '+Object.entries(G.loaded).sort((a,b)=>b[1]-a[1]).map(([n,c])=>n+' '+c).join(', ')+'.</p>':'';
+  $('endCard').innerHTML=`<h1>${last?'Kraj berbe':'Kraj dana '+G.day}</h1><p>Danas obrano ${todayDone.length} maslina. ${!left?'Sve masline su obrane!':last?'Ostalo je neobrano '+left+' maslina.':'Ostalo ih je '+left+'.'}</p>
+    <div class="big">${cs.length} kašeta</div><p>Kamion je odvezao ${Math.round(kgOf(cs))} kg maslina.${miss?' Ostalo je '+miss+' punih kašeta izvan prilaza.':''}</p>
+    ${rows?`<table class="et"><tr><th>Polje</th><th>Kašete</th><th>Masline</th><th>Ulje</th></tr>${rows}</table>`:''}
+    <p class="sm">Godina je ${G.year.name}. Kašete su ${o.bonus>=.3?'brzo':o.bonus>=-.1?'na vrijeme':'kasno'} stizale na prilaz (${o.bonus>=0?'+':'−'}${f1(Math.abs(o.bonus))} %). Perovo polje daje malo više ulja, Nenovo suho malo manje.</p>
+    <h2 class="eh">${last?'Pobjednik: '+rank[0].f.v+'!':'Nadmetanje braće'}</h2>${bt}${lp}
+    <div class="modes">${!last?`<button class="go" data-go="menu"><b>Sljedeći dan</b></button>`:`<button class="go" data-go="nova"><b>Nova berba</b></button>`}</div>`;
+  $('endOv').hidden=false}
+function newBerba(){writeSave(freshSave());showMenu()}
+const hm=m=>Math.floor(m/60)+':'+String(Math.floor(m%60)).padStart(2,'0');
+/* ---------- 3D: mjere i teren. Karta igre je u točkama, 14 točaka = 1 metar ---------- */
+const MJ=14,mX=x=>(x-540)/MJ,mZ=y=>(y-735)/MJ,kX=X=>X*MJ+540,kY=Z=>Z*MJ+735;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),glat=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},mij=(a,b,t)=>a+(b-a)*t;
+let sjeme=7;const sl=(a=0,b=1)=>{sjeme=(sjeme*16807)%2147483647;return a+(b-a)*(sjeme/2147483647)};
+const MORE=-13;
+const sum2=(x,z)=>Math.sin(x*.031+1.3)*Math.cos(z*.027)+.5*Math.sin(x*.071+z*.053)+.25*Math.sin(x*.15-z*.13+2);
+function visM(X,Z){ // visina tla u metrima
+  let h=3.4-Z*.068+.16*Math.sin(X*.16+1)*Math.sin(Z*.13)+.9*(1-glat(-14,-9,Z+X*.03));
+  const p=glat(26,12,Math.hypot((X-11)*.8,Z+6.5));h=mij(h,3.9,p); // ravno oko kućice
+  const S=Math.max(0,Z-56),N=Math.max(0,-54-Z),A=Math.max(0,-46-X),I=Math.max(0,X-50);
+  h-=glat(0,150,S)*30+glat(0,190,A)*24;
+  h+=(N*.2+I*.16)*(1+.28*sum2(X*.28,Z*.28))*glat(260,40,S)*(1-.25*glat(80,400,N+I));
+  return h+sum2(X,Z)*glat(4,70,Math.max(S,N,A,I))*glat(330,110,Math.max(S,N,A,I))*3.2}
+const vis_=(x,y)=>visM(mX(x),mZ(y));
+
+/* ---------- scena, nebo, svjetlo ---------- */
+const TIHO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let R;try{R=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){$('greska').hidden=false;$('greska').textContent='Ovaj preglednik ne može prikazati 3D. Probaj Chrome ili Safari na novijem uređaju.';throw e}
+R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
+const S=new T.Scene,cam=new T.PerspectiveCamera(55,1,.15,3200);cam.rotation.order='YXZ';S.fog=new T.FogExp2('#cfe0e8',.0013);
+const hemi=new T.HemisphereLight,sun=new T.DirectionalLight;sun.castShadow=true;S.add(hemi,sun,sun.target);
+{const c=sun.shadow.camera;sun.shadow.mapSize.set(2048,2048);c.near=10;c.far=420;sun.shadow.bias=-.0008;sun.shadow.normalBias=.05}
+const uT={value:0},uBl={value:2.6},uK={value:new T.Vector3},nU={g:{value:new T.Color},o:{value:new T.Color},s:{value:new T.Vector3},c:{value:new T.Color}};
+const nebo=new T.Mesh(new T.SphereGeometry(2800,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{...nU,t:uT},
+ vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform vec3 g,o,s,c;uniform float t;varying vec3 d;float h(vec2 p){p=fract(p*vec2(.137,.171));p+=dot(p,p.yx+19.7);return fract(p.x*p.y*7.);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+ void main(){vec3 v=normalize(d);float a=max(dot(v,s),0.);vec3 k=mix(o,g,pow(clamp(v.y*1.6,0.,1.),.6));
+ if(v.y>.01){vec2 p=v.xz/(v.y+.12)*1.6+t*.004;float m=n(p)*.5+n(p*2.1)*.3+n(p*4.3)*.2;k=mix(k,mix(vec3(1.),c,.25),smoothstep(.52,.85,m)*.6*smoothstep(.01,.2,v.y));}
+ k+=c*(pow(a,10.)*.16+smoothstep(.9988,.9995,a));gl_FragColor=vec4(k,1.);
+ #include <colorspace_fragment>
+ }`}));nebo.renderOrder=-1;nebo.frustumCulled=false;S.add(nebo);
+const DOBA=[[420,'#7f9cc6','#f3cfa4','#ffc58c',3.6,2.7],[500,'#4f8ac6','#e2e4dc','#ffe8c8',4,2.7],[720,'#3d80c4','#cfe3ec','#fff3df',4.1,2.6],[860,'#4a83bd','#ead9c0','#ffdfb0',4.1,2.6],[960,'#5b74ac','#f6bb82','#ffad66',4,2.6]].map(d=>[d[0],...d.slice(1,4).map(c=>new T.Color(c)),d[4],d[5]]);
+const cH=new T.Color('#dfeaff'),cZ=new T.Color('#a8906c');let sjN=1e9,sjX=1e9,sjZ=0,sjP=0;
+function svjetlo(sat){const c=cl(sat,420,960);let i=0;while(i<3&&c>DOBA[i+1][0])i++;const a=DOBA[i],b=DOBA[i+1],t=cl((c-a[0])/(b[0]-a[0]),0,1);
+  nU.g.value.lerpColors(a[1],b[1],t);nU.o.value.lerpColors(a[2],b[2],t);nU.c.value.lerpColors(a[3],b[3],t);sun.color.copy(nU.c.value);sun.intensity=mij(a[4],b[4],t);hemi.intensity=mij(a[5],b[5],t);
+  hemi.color.lerpColors(cH,nU.o.value,.35);hemi.groundColor.copy(cZ);S.fog.color.copy(nU.o.value);
+  const f=(c-420)/540,az=mij(-.25,3.35,f),e=.2+.55*Math.sin(Math.PI*cl(f*1.02+.02,0,1));nU.s.value.set(Math.cos(az)*Math.cos(e),Math.sin(e),Math.sin(az)*Math.cos(e)*.9+.12).normalize()}
+let kval='Lijepo',okv=0;
+function sjene(){const far=V.m==='karta'&&V.d>38,P=far?66:V.m==='karta'?34:30,fx=-Math.cos(cam.rotation.y)*0-Math.sin(cam.rotation.y),fz=-Math.cos(cam.rotation.y);
+  let x=0,z=0;if(!far){if(V.m==='karta'){x=V.x;z=V.z}else{x=cam.position.x+fx*18;z=cam.position.z+fz*18}}
+  x=Math.round(x/3)*3;z=Math.round(z/3)*3;const n=kval==='Brzo'?20:2;okv++;
+  if(P===sjP&&x===sjX&&z===sjZ&&okv%n)return;const c=sun.shadow.camera;if(P!==sjP){c.left=c.bottom=-P;c.right=c.top=P;c.updateProjectionMatrix()}
+  sjP=P;sjX=x;sjZ=z;sun.target.position.set(x,visM(x,z),z);sun.position.copy(nU.s.value).multiplyScalar(200).add(sun.target.position);R.shadowMap.needsUpdate=true}
+
+/* ---------- pomoć za oblike: sve se spaja u jednu mrežu s bojom u vrhovima ---------- */
+const boj=(g,c)=>{g=g.index?g.toNonIndexed():g;const k=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
+const mj_=(g,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz)));
+const kut=(w,h,d,c,x,y,z,rx,ry,rz)=>boj(mj_(new T.BoxGeometry(w,h,d),x,y,z,rx,ry,rz),c);
+const kug=(r,c,x,y,z,sx=1,sy=1,sz=1,n=10,m=8)=>boj(mj_(new T.SphereGeometry(r,n,m),x,y,z,0,0,0,sx,sy,sz),c);
+const val=(a,b,h,c,x,y,z,rx,ry,rz,n=9)=>boj(mj_(new T.CylinderGeometry(a,b,h,n),x,y,z,rx,ry,rz),c);
+const cijev=(A,B,r1,r2,c,n=7)=>{const a=new T.Vector3(...A),b=new T.Vector3(...B),d=b.clone().sub(a),g=new T.CylinderGeometry(r2,r1,d.length(),n,1);
+  g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize()));g.translate(...a.add(b).multiplyScalar(.5));return boj(g,c)};
+const spoj=a=>mergeGeometries(a);
+const VM=new T.MeshLambertMaterial({vertexColors:true}),KM=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});
+const me=(g,m=VM,s=true,o=S)=>{const x=new T.Mesh(g,m);x.castShadow=s;x.receiveShadow=true;o&&o.add(x);return x};
+const ins=(g,m,n,s,o=S)=>{const x=new T.InstancedMesh(g,m,n);x.count=0;x.castShadow=!!s;x.receiveShadow=true;x.frustumCulled=false;o.add(x);return x};
+const M4=new T.Matrix4,q4=new T.Quaternion,e4=new T.Euler,p4=new T.Vector3,s4=new T.Vector3,c4=new T.Color;
+const stavi=(M,x,y,z,ry=0,sx=1,sy=sx,sz=sx,rx=0,rz=0)=>{e4.set(rx,ry,rz);M.setMatrixAt(M.count++,M4.compose(p4.set(x,y,z),q4.setFromEuler(e4),s4.set(sx,sy,sz)));return M.count-1};
+const platno=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',{willReadFrequently:true}),w,h);return c};
+const tekst=(c,sr=true)=>{const t=new T.CanvasTexture(c);if(sr)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+
+/* ---------- tlo ---------- */
+const CESTA=[[1240,-300],[1130,-20],[1080,90],[1046,180],[1005,302],[925,458],[864,572],[860,752],[904,866],[968,1030],[937,1209],[790,1364],[613,1481],[470,1560],[330,1760]];
+const TX={x:-280,y:-280,w:1780,h:2040};
+const tloC=platno(1787,2048,(g,w,h)=>{const s=h/TX.h;sjeme=11;g.fillStyle='#59653a';g.fillRect(0,0,w,h);g.scale(s,s);g.translate(-TX.x,-TX.y);
+  const mrlja=(n,cs,r0,r1,a,x0=TX.x,y0=TX.y,ww=TX.w,hh=TX.h)=>{for(let i=0;i<n;i++){g.globalAlpha=sl(a*.3,a);g.fillStyle=cs[Math.floor(sl(0,cs.length))];g.beginPath();g.ellipse(x0+sl()*ww,y0+sl()*hh,sl(r0,r1),sl(r0,r1)*.7,sl(0,3),0,7);g.fill()}g.globalAlpha=1};
+  const put=p=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath()};
+  mrlja(1500,['#465230','#6e7343','#7f7a4d','#3f4c2c','#8a7f55'],8,46,.5);
+  g.save();put(FENCE);g.clip();g.fillStyle='#a9714c';g.fillRect(0,0,1080,1470);
+  mrlja(420,['#94603f','#bb835c','#9f6847','#c69470','#86573a'],8,60,.35,0,500,1080,980);mrlja(150,['#7f8a45','#929350','#6c7c3c'],14,60,.34,0,560,1080,900);mrlja(700,['#7f8a45','#9b9a55'],2,9,.5,0,560,1080,900);
+  g.save();put([[195,70],[420,45],[700,60],[1040,100],[975,300],[880,470],[842,590],[515,548],[166,600],[175,330]]);g.clip();g.fillStyle='#c4975a';g.fillRect(0,0,1080,700);mrlja(300,['#b58548','#d3aa6e','#ab7c45','#d9b57c'],8,70,.35,0,0,1080,700);
+  g.lineWidth=3;for(let i=-60;i<130;i++){g.strokeStyle=i%2?'#9c6f3c66':'#dfbd8455';g.beginPath();g.moveTo(i*13-300,0);for(let k=1;k<9;k++)g.lineTo(i*13-300+k*62+sl(-3,3),k*85);g.stroke()}
+  for(let i=0;i<2600;i++){const e=sl()**2.4,x=sl()<.5?sl(180,1040):sl()<.5?190+e*300:980-e*300,y=sl(50,600);g.fillStyle=['#efe8d8','#cfc6b2','#b3a994'][i%3];g.globalAlpha=.8;g.beginPath();g.ellipse(x,y,sl(.8,2.6),sl(.7,1.8),sl(0,3),0,7);g.fill()}g.globalAlpha=1;g.restore();
+  put([[515,548],[855,590],[835,745],[752,730],[530,690]]);g.fillStyle='#cbb07c';g.fill();g.save();g.clip();mrlja(260,['#bfa06a','#dcc596','#b2925d'],4,40,.4,500,540,360,210);g.restore();
+  g.lineCap=g.lineJoin='round';g.strokeStyle='#3d2a1a33';g.lineWidth=34;put(FENCE);g.stroke();g.restore();
+  const crt=(p,b,l)=>{g.strokeStyle=b;g.lineWidth=l;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()};
+  crt(CESTA,'#83794f',56);crt(CESTA,'#b9aa85',44);crt([[860,667],[790,665],[700,672]],'#d6c190',34);
+  for(const d of[-9,9]){g.save();g.translate(d,d*.2);crt(CESTA,'#d3c6a4',9);g.restore()}
+  mrlja(1800,['#d8ccab','#a4956f','#8f8160'],1,4,.5,560,-280,700,2040);
+  // sjena u krošnji: opalo lišće i tamnija zemlja
+  for(const t of ASSETS.trees){const q=g.createRadialGradient(t.x,t.y,2,t.x,t.y,t.r*1.25);q.addColorStop(0,'#4a3a2288');q.addColorStop(1,'#4a3a2200');g.fillStyle=q;g.beginPath();g.arc(t.x,t.y,t.r*1.25,0,7);g.fill()}});
+const zrno=platno(256,256,(g,w,h)=>{const d=g.createImageData(w,h);sjeme=5;for(let i=0;i<w*h;i++){const v=128+sl(-26,26);d.data.set([v,v,v,255],i*4)}g.putImageData(d,0,0);for(let i=0;i<420;i++){g.globalAlpha=.55;g.fillStyle=sl()<.55?'#4c4c4c':'#c4c4c4';const x=sl(0,w),y=sl(0,h),r=sl(.8,4);for(const a of[-w,0,w])for(const b of[-h,0,h]){g.beginPath();g.ellipse(x+a,y+b,r,r*.6,i,0,7);g.fill()}}});
+{const n=170,ps=[],ix=[],os=t=>{const u=t*2-1,a=Math.abs(u);return Math.sign(u)*(a<.62?a/.62*66:66+((a-.62)/.38)**2.2*1100)};
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const X=os(i/n),Z=os(j/n);ps.push(X,visM(X,Z),Z);if(i<n&&j<n){const a=j*(n+1)+i;ix.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}}
+  const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(ps,3));g.setIndex(ix);g.computeVertexNormals();
+  const m=new T.MeshLambertMaterial,tz=tekst(zrno,false);tz.wrapS=tz.wrapT=T.RepeatWrapping;const tt=tekst(tloC);
+  m.onBeforeCompile=s=>{s.uniforms.uA={value:tt};s.uniforms.uZ={value:tz};s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;');
+   s.fragmentShader='uniform sampler2D uA,uZ;varying vec3 vP;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec2 k=vP.xz*${MJ}.+vec2(540.,735.);vec2 u=(k-vec2(${TX.x}.,${TX.y}.))/vec2(${TX.w}.,${TX.h}.);u.y=1.-u.y;
+   float z1=texture2D(uZ,vP.xz*.55).r,z2=texture2D(uZ,vP.zx*.021+.3).r,z3=texture2D(uZ,vP.xz*.006).r;
+   vec3 da=mix(vec3(.10,.135,.045),vec3(.2,.195,.085),clamp((z2+z3)*2.4-1.9,0.,1.));da=mix(da,vec3(.42,.38,.29),smoothstep(1.6,.2,vP.y-(${MORE}.)));
+   vec2 e=min(u,1.-u);float in_=smoothstep(0.,.07,min(e.x,e.y));diffuseColor.rgb=mix(da,texture2D(uA,clamp(u,0.,1.)).rgb,in_)*(.45+z1*1.1)*(.8+z2*.4);`)};
+  me(g,m,false)}
+// more i otoci
+{const m=new T.ShaderMaterial({fog:false,uniforms:{...nU,t:uT,k:uK},vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+  fragmentShader:`uniform vec3 g,o,s,c,k;uniform float t;varying vec3 p;void main(){vec3 d=k-p;float L=length(d);d/=L;float a=min(1.,60./L)*.08+.012;vec2 q=p.xz;vec3 n=normalize(vec3(a*(sin(q.x*.31+t)+sin(q.y*.57+q.x*.2-t*1.3)+sin(q.x*1.3+t*2.)),1.,a*(sin(q.y*.37+t*1.1)+cos(q.x*.41-q.y*.23+t)+sin(q.y*1.7-t*2.))));
+  float f=.06+.94*pow(1.-max(dot(n,d),0.),4.);vec3 b=mix(vec3(.015,.12,.19),mix(o,g,.35),clamp(f,0.,1.));b+=c*pow(max(dot(reflect(-d,n),s),0.),90.)*.9;b=mix(b,o,1.-exp(-L*L*.0000002));gl_FragColor=vec4(b,1.);
+  #include <colorspace_fragment>
+  }`});const x=new T.Mesh(new T.CircleGeometry(3000,48),m);x.rotation.x=-Math.PI/2;x.position.y=MORE;S.add(x);
+ sjeme=21;for(const[X,Z,r,h]of[[-420,760,260,70],[180,900,330,95],[-900,380,300,110],[-1250,-100,360,150],[640,1250,420,120]]){const g=new T.SphereGeometry(1,40,14,0,7,0,1.57),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),q=1+.18*Math.sin(a*3+r)+.1*Math.sin(a*7+h);p.setXYZ(i,p.getX(i)*r*q*1.5,(p.getY(i)**1.6)*h*(1+.2*Math.sin(p.getX(i)*9+r)),p.getZ(i)*r*q*.6)}g.computeVertexNormals();
+  const o=me(g,new T.MeshLambertMaterial({color:'#5d6b45'}),false);o.position.set(X,MORE-1,Z);o.receiveShadow=false}}
+
+/* ---------- kamen: suhozid, gomile, kamenje ---------- */
+const kamG=(()=>{const g=new T.IcosahedronGeometry(1,0),p=g.attributes.position;sjeme=3;const m={};for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join(),q=m[k]||=[sl(.8,1.2),sl(.75,1.1),sl(.8,1.2)];p.setXYZ(i,p.getX(i)*q[0],p.getY(i)*q[1],p.getZ(i)*q[2])}g.computeVertexNormals();return g})();
+const BLIZU=`#include <alphatest_fragment>\nfloat bz=vViewPosition.z;if(bz<uBl&&fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.99,78.23)))*43758.5)>smoothstep(uBl*.45,uBl,bz))discard;`;
+const jezMt=new T.MeshLambertMaterial({vertexColors:true});jezMt.onBeforeCompile=s=>{s.uniforms.uBl=uBl;s.fragmentShader='uniform float uBl;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',BLIZU)};
+const KB=['#d9d4c6','#c6bfae','#b2aa99','#e6e1d5','#a39b8b','#cdbfa3'].map(c=>new T.Color(c));
+const kamM=new T.MeshLambertMaterial({flatShading:true}),kamen=ins(kamG,kamM,12500,false);kamen.castShadow=false;
+const kam_=(x,y,z,s,a=1,b=1)=>{const i=stavi(kamen,x,y,z,sl(0,6),s*a,s*b,s,sl(-.3,.3),sl(-.3,.3));kamen.setColorAt(i,c4.copy(KB[Math.floor(sl(0,6))]).multiplyScalar(sl(.82,1.05)))};
+{sjeme=31;const jez=[];for(const w of WALLS){const a=[mX(w[0]),mZ(w[1])],b=[mX(w[2]),mZ(w[3])],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,n=Math.ceil(L/2.2);
+   for(let i=0;i<n;i++){const A=i/n*L,B=(i+1)/n*L,X=a[0]+dx*(A+B)/2,Z=a[1]+dz*(A+B)/2,h0=visM(a[0]+dx*A,a[1]+dz*A),h1=visM(a[0]+dx*B,a[1]+dz*B);jez.push(kut(B-A+.1,1.15,.5,'#7d7464',X,(h0+h1)/2+.3,Z,0,-Math.atan2(dz,dx),0).applyMatrix4(new T.Matrix4))}
+   for(let d=0;d<L;d+=.42)for(let r=0;r<4;r++)for(const o of r===3?[0]:[-1,1]){const e=d+(r%2)*.2+sl(-.05,.05),w_=.36-r*.05,X=a[0]+dx*e-dz*o*w_*.8,Z=a[1]+dz*e+dx*o*w_*.8;kam_(X,visM(X,Z)+.12+r*.27,Z,sl(.17,.23),sl(1,1.45),sl(.7,.95))}}
+ me(spoj(jez),VM,true);
+ for(const[x,y,a,b]of GOM){const A=a/MJ,B=b/MJ,H=Math.min(A,B)*.62,g=new T.SphereGeometry(1,14,7,0,7,0,1.6);const o=me(boj(g,'#857c6b'),VM,true);o.position.set(mX(x),visM(mX(x),mZ(y))-.05,mZ(y));o.scale.set(A*.93,H*.9,B*.93);
+   const n=Math.round(A*B*62);for(let i=0;i<n;i++){const u=Math.sqrt((i+.5)/n),f=i*2.39996,X=mX(x)+Math.cos(f)*u*A,Z=mZ(y)+Math.sin(f)*u*B;kam_(X,visM(X,Z)+H*Math.sqrt(1-u*u*.98)*.93+.02,Z,sl(.13,.24),sl(.9,1.4),sl(.7,1))}}
+ for(let i=0;i<900;i++){const e=sl()**2,x=sl()<.45?sl(200,990):sl()<.5?205+e*260:965-e*230,y=sl(75,560);if(inPolyG(x,y,FENCE)&&!ASSETS.trees.some(t=>Math.hypot(t.x-x,t.y-y)<9))kam_(mX(x),vis_(x,y)+.01,mZ(y),sl(.04,.13),1.2,.7)}
+ for(let i=0;i<260;i++){const x=sl(80,930),y=sl(620,1430);if(inPolyG(x,y,FENCE)&&!inPolyG(x,y,PRIL))kam_(mX(x),vis_(x,y),mZ(y),sl(.04,.1),1.2,.7)}
+ kamen.computeBoundingSphere()}
+
+/* ---------- lišće i masline ---------- */
+function granaTx(b0,b1,n,s,du,sir=.15){const W=128,c=platno(W,W,g=>{sjeme=s;g.lineCap='round';g.strokeStyle='#6d6248';g.lineWidth=2.5;g.beginPath();g.moveTo(64,126);g.quadraticCurveTo(58,70,66,6);g.stroke();
+   for(let i=0;i<n;i++){const y=122-i/n*116,o=i%2?1:-1,a=o*sl(.3,1.35),l=sl(.8,1.1)*du;g.save();g.translate(64-3*Math.sin(y/40),y);g.rotate(a);const k=new T.Color(b0).lerp(new T.Color(b1),sl());g.fillStyle='#'+k.getHexString();g.beginPath();g.ellipse(0,-l/2,l*sir,l/2,0,0,7);g.fill();g.strokeStyle='#ffffff30';g.lineWidth=1;g.beginPath();g.moveTo(0,0);g.lineTo(0,-l);g.stroke();g.restore()}});
+  const d=c.getContext('2d').getImageData(0,0,W,W),k=new T.Color(b0).lerp(new T.Color(b1),.45),r=parseInt(k.getHexString(),16);for(let i=0;i<d.data.length;i+=4)if(d.data[i+3]<60){d.data[i]=r>>16;d.data[i+1]=r>>8&255;d.data[i+2]=r&255}
+  const t=new T.DataTexture(new Uint8Array(d.data.buffer),W,W);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;return t}
+function listM(map,nj=.05){const m=new T.MeshLambertMaterial({map,alphaTest:.33,side:T.DoubleSide,vertexColors:true});m.onBeforeCompile=s=>{s.uniforms.uT=uT;
+   s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\nfloat fa=instanceMatrix[3].x+position.x*2.;transformed.x+=sin(uT*1.4+fa)*${nj}*position.y*.3;transformed.z+=cos(uT*1.1+fa*1.3)*${nj}*position.y*.24;`);
+   s.uniforms.uBl=uBl;s.fragmentShader='uniform float uBl;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <alphatest_fragment>',BLIZU)};return m}
+const maslM=listM(granaTx('#5a6b42','#b9c29c',17,4,43,.105)),makM=listM(granaTx('#34502a','#6d7f42',22,9,40),.03);
+const listovi=(L,n,vel,b0,b1)=>{const P=[],N=[],U=[],C=[],I=[],A=new T.Vector3,B=new T.Vector3,D=new T.Vector3,k=new T.Color;let uk=0;for(const l of L)uk+=l[3]**2;
+  for(const[lx,ly,lz,r,ry=r*.8]of L){const m=Math.round(n*r*r/uk);for(let i=0;i<m;i++){const y=1-(i+.5)/m*1.86,f=i*2.39996+lx,q=Math.sqrt(Math.max(0,1-y*y)),w=sl(.68,1.04);D.set(Math.cos(f)*q,y,Math.sin(f)*q);const X=lx+D.x*r*w,Y=ly+y*ry*w,Z=lz+D.z*r*w;
+    A.set(sl(-1,1),sl(-1,1),sl(-1,1)).cross(D).normalize();B.crossVectors(D,A).addScaledVector(D,sl(-.5,.9)).normalize();const s=vel*sl(.75,1.25)/2,j=P.length/3;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(X+(A.x*a+B.x*b)*s,Y+(A.y*a+B.y*b)*s,Z+(A.z*a+B.z*b)*s);N.push(D.x*.8,D.y*.8+.35,D.z*.8);U.push(a/2+.5,b/2+.5);k.set(b0).lerp(c4.set(b1),sl()).multiplyScalar(.62+.38*w*(.6+.4*(y*.5+.5)));C.push(k.r,k.g,k.b)}I.push(j,j+1,j+2,j,j+2,j+3)}}
+  const g=new T.BufferGeometry;for(const[k_,a,s]of[['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]])g.setAttribute(k_,new T.Float32BufferAttribute(a,s));g.setIndex(I);return g};
+const jezgra=(L,b,f,d=1)=>spoj(L.map(([x,y,z,r,ry=r*.8])=>boj(mj_(new T.IcosahedronGeometry(1,d),x,y,z,0,0,0,r*f,ry*f,r*f),b)));
+// tri oblika masline: kvrgavo deblo, grane, oblaci lišća. Mjera: krošnja polumjera 2,1 m
+const OBL=[0,1,2].map(v=>{sjeme=101+v*17;const G_=[],L=[],n=4+(v%2),kora=()=>['#7b7059','#6d624d','#887d66'][Math.floor(sl(0,3))];let p=[0,-.25,0],r=.36;
+  for(let i=0;i<4;i++){const q=[p[0]+sl(-.13,.13),p[1]+.36,p[2]+sl(-.13,.13)],r2=r*(i===0?.72:.93);G_.push(cijev(p,q,r,r2,kora(),8));G_.push(kug(r2*1.03,kora(),...q,1,.9,1,7,5));if(sl()<.7)G_.push(kug(r2*.6,kora(),q[0]+sl(-.2,.2),q[1]-.15,q[2]+sl(-.2,.2),1,1.4,1,6,5));p=q;r=r2}
+  for(let i=0;i<5;i++){const a=i/5*6.28+sl(-.3,.3);G_.push(cijev([Math.cos(a)*.18,.1,Math.sin(a)*.18],[Math.cos(a)*.62,-.2,Math.sin(a)*.62],.13,.06,kora(),5))}
+  for(let i=0;i<n;i++){const a=i/n*6.283+sl(-.25,.25)+v,R1=sl(.5,.7),m=[p[0]+Math.cos(a)*R1,p[1]+sl(.4,.6),p[2]+Math.sin(a)*R1],R2=sl(1.15,1.4),e=[Math.cos(a+.2)*R2,sl(2.05,2.75),Math.sin(a+.2)*R2];G_.push(cijev(p,m,r*.62,.13,kora(),6),cijev(m,e,.13,.05,kora(),5),cijev(m,[m[0]*.5,2.9,m[2]*.5],.1,.04,kora(),5));L.push([e[0]*.95,e[1],e[2]*.95,sl(.78,.98)])}
+  L.push([0,2.95,0,1.05],[sl(-.4,.4),2.35,sl(-.4,.4),1.1]);
+  const O=[];for(let i=0;i<130;i++){const l=L[i%L.length],f=sl(0,6.283),y=sl(-.75,.75),q=Math.sqrt(1-y*y);O.push([l[0]+Math.cos(f)*q*l[3]*1.04,l[1]+y*l[3]*.84,l[2]+Math.sin(f)*q*l[3]*1.04])}
+  return {deb:spoj(G_),L,jez:jezgra(L,'#5d6b45',.7),lis:listovi(L,980,.56,'#d2d8bd','#ffffff'),O}});
+/* okolna makija, čempresi, česmina uz kućicu */
+{sjeme=77;const blok=[0,1].map(v=>{const L=[[0,.75,0,.8,.72],[.6,.6,.2,.55],[-.5,.65,.35,.6],[.05,.6,-.6,.55]];return{l:listovi(L,56,.75,v?'#e9e2b8':'#cfe0b0','#ffffff'),j:jezgra(L,v?'#3f4a26':'#2f4022',.86,0)}}),
+   N=560,Lm=blok.map(b=>ins(b.l,makM,N)),Jm=blok.map(b=>ins(b.j,jezMt,N,true)),cl_=[];
+  const uC=(x,y)=>{for(let i=0;i<CESTA.length-1;i++)if(segD(x,y,[...CESTA[i],...CESTA[i+1]])<46)return true;return false};
+  const zuF=(x,y)=>Math.min(...FENCE.map((a,i)=>segD(x,y,[...a,...FENCE[(i+1)%FENCE.length]])));
+  for(let i=0;i<4200&&Lm[0].count+Lm[1].count<900;i++){const a=sl(0,6.283),d=430+sl()**1.7*1900,x=520+Math.cos(a)*d*.9,y=740+Math.sin(a)*d*1.15;if(inPolyG(x,y,FENCE)||uC(x,y))continue;const f=zuF(x,y);if(f<34)continue;const X=mX(x),Z=mZ(y),h=visM(X,Z);if(h<MORE+1.5)continue;
+    const s=f<120?sl(.8,1.7):sl(1.4,3.2),v=sl()<.35?1:0,b=[Lm[v],Jm[v]],r=sl(0,6);if(cl_.some(c=>(c[0]-X)**2+(c[1]-Z)**2<(c[2]+s)**2*.36))continue;cl_.push([X,Z,s]);const t=c4.setRGB(sl(.8,1.1),sl(.85,1.1),sl(.7,1)).clone();for(const m of b)m.setColorAt(stavi(m,X,h-.15,Z,r,s,s*sl(.85,1.25),s),t)}
+  const cp=[[0,2.6,0,.52,2.6],[0,1.4,0,.6,1.4]],cs=ins(listovi(cp,150,.6,'#9fb58a','#d5e0bb'),makM,24),cj=ins(jezgra(cp,'#263a22',.88),jezMt,24,true);
+  for(const[x,y,s]of[[905,560,1],[915,600,1.15],[912,640,.95],[1075,-20,1.3],[1130,250,1.2],[1010,950,1.2],[1040,1080,1],[640,1530,1.2],[110,480,1.1],[40,640,1.3],[60,1130,1],[330,-20,1.2],[560,-60,1]])for(const m of[cs,cj])stavi(m,mX(x),vis_(x,y)-.2,mZ(y),x,s*1.1,s*1.25,s*1.1);
+  // česmina (crnika) uz kućicu
+  const L=[[0,3.5,0,1.9],[1,3,.6,1.3],[-1,3.1,.4,1.35],[.2,3,-1.1,1.3],[0,4.5,.1,1.3]],X=mX(652),Z=mZ(652),y=visM(X,Z),a=ins(listovi(L,620,.8,'#c0d0a0','#ffffff'),makM,1),b=ins(spoj([jezgra(L,'#2b3b20',.86),cijev([0,-.2,0],[.1,2.6,0],.36,.24,'#5c5244',9),cijev([.05,1.6,0],[1,2.9,.5],.16,.08,'#5c5244'),cijev([.05,1.7,0],[-1,2.9,.3],.16,.08,'#5c5244')]),jezMt,1,true);stavi(a,X,y,Z);stavi(b,X,y,Z);
+  // trava
+  const tr=platno(64,64,g=>{sjeme=8;g.lineCap='round';for(let i=0;i<24;i++){g.strokeStyle=['#7d8a45','#9a9a55','#b3a765','#667a3a'][i%4];g.lineWidth=sl(1.5,3);const x=sl(16,48);g.beginPath();g.moveTo(x,64);g.quadraticCurveTo(x,40,x+sl(-18,18),sl(4,34));g.stroke()}}),tm=new T.MeshLambertMaterial({map:tekst(tr),alphaTest:.4,side:T.DoubleSide}),pg=()=>new T.PlaneGeometry(.55,.4).translate(0,.18,0),tg=spoj([pg(),pg().rotateY(1.05),pg().rotateY(2.1)]);{const q=tg.attributes.normal;for(let i=0;i<q.count;i++)q.setXYZ(i,0,1,0)}
+  const tR=ins(tg,tm,2600);for(let i=0;i<9000&&tR.count<2600;i++){const x=sl(40,960),y=sl(560,1450);if(!inPolyG(x,y,FENCE)||inPolyG(x,y,PRIL)||Math.sin(x*.021)*Math.cos(y*.017)+sl(-.9,.9)<.1)continue;const s=sl(.6,1.4);stavi(tR,mX(x),vis_(x,y),mZ(y),sl(0,6),s)}}
+
+/* ---------- kućica, komin, stol, kolci ---------- */
+const TOC=(()=>{const k=platno(256,256,(g,w,h)=>{sjeme=15;g.fillStyle='#8d8371';g.fillRect(0,0,w,h);for(let r=0;r<9;r++){let x=-sl(0,30);while(x<w){const l=sl(24,56);g.fillStyle=['#d8d0bd','#c5bba5','#e2dccb','#b6ab95'][Math.floor(sl(0,4))];g.beginPath();g.roundRect(x+1.5,r*28.5+1.5,l-3,25.5,6);g.fill();x+=l}}}),t=tekst(k);t.wrapS=t.wrapT=T.RepeatWrapping;return t})();
+const kominM={};{const X=mX(579),Z=mZ(639),y=visM(X,Z),w=68/MJ,d=62/MJ,h=2.5,g=new T.Group;g.position.set(X,y,Z);S.add(g);
+  const z=new T.BoxGeometry(w,h+.6,d);{const u=z.attributes.uv,q=z.attributes.normal;for(let i=0;i<u.count;i++){u.setXY(i,u.getX(i)*(Math.abs(q.getX(i))>.5?d:w)/2.4,u.getY(i)*(h+.6)/2.4)}}
+  const km=new T.MeshLambertMaterial({map:TOC});me(z,km,true,g).position.y=h/2-.3;
+  const zb=new T.Shape([new T.Vector2(-d/2,0),new T.Vector2(d/2,0),new T.Vector2(0,1.25)]),zg=new T.ExtrudeGeometry(zb,{depth:w,bevelEnabled:false});{const u=zg.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/2.4,u.getY(i)/2.4)}zg.rotateY(Math.PI/2).translate(-w/2,h,0);me(zg,km,true,g);
+  const D=[],kr=Math.atan2(1.25,d/2),L=Math.hypot(1.25,d/2)+.35;sjeme=9;
+  for(const s of[-1,1]){for(let i=0;i<22;i++)for(let j=0;j<6;j++){const q=new T.CylinderGeometry(.1,.125,L/6+.07,6,1,true,-1.57,3.14);q.rotateX(-Math.PI/2);if(s<0)q.rotateY(Math.PI);D.push(boj(mj_(q,-w/2-.18+i*(w+.36)/21,h+1.3-Math.sin(kr)*(j+.5)/6*L,s*Math.cos(kr)*(j+.5)/6*L,s*kr,0,0),['#b9593a','#c76a47','#a84d32','#cc7a55'][Math.floor(sl(0,4))]))}D.push(kut(w+.42,.06,L,'#94492f',0,h+1.27-Math.sin(kr)*L/2,s*Math.cos(kr)*L/2,s*kr,0,0))}
+  D.push(boj(mj_(new T.CylinderGeometry(.13,.13,w+.5,7),0,h+1.33,0,0,0,Math.PI/2),'#c98262'),kut(.95,1.95,.1,'#3f6a52',.5,.97,d/2+.02),kut(1.2,.16,.2,'#cfc6b2',.5,2.02,d/2),kut(.06,1.8,.13,'#335744',.5,.95,d/2+.02),kug(.04,'#d8c070',.85,1,d/2+.09),kut(.8,.8,.1,'#22323a',-1.4,1.45,d/2+.01),kut(.42,.9,.06,'#3f6a52',-2.02,1.45,d/2+.05),kut(.42,.9,.06,'#3f6a52',-.78,1.45,d/2+.05),kut(1,.1,.22,'#cfc6b2',-1.4,1,d/2),kut(1.5,.18,.6,'#c0b7a2',.5,.05,d/2+.3),kut(.6,1.2,.6,'#cfc5b0',-1.7,h+1.1,-.6),kut(.75,.1,.75,'#9c927e',-1.7,h+1.72,-.6),kut(1.7,.09,.4,'#8a6a45',-1.4,.46,d/2+.45),kut(.1,.44,.36,'#75583a',-2.1,.22,d/2+.45),kut(.1,.44,.36,'#75583a',-.7,.22,d/2+.45));
+  me(spoj(D),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),true,g);
+  // komin
+  const kx=mX(527),kz=mZ(638),ky=visM(kx,kz),K=[kut(.35,.7,1.5,'#b7ad99',-.62,.35,0),kut(.35,.7,1.5,'#c4bba7',.62,.35,0),kut(1.5,.8,.3,'#aaa08c',0,.4,-.7),kut(1,.25,1.2,'#3a322a',0,.12,0)];for(let i=0;i<9;i++)K.push(kut(.025,.025,1.25,'#2b2b2b',-.44+i*.11,.66,0));for(let i=0;i<4;i++)K.push(val(.06,.07,.8,'#5a3f28',-.3+i*.2,.3,0,Math.PI/2,.3*i));
+  const kg=me(spoj(K),VM,true);kg.position.set(kx,ky,kz);kominM.meso=me(spoj([0,1,2,3,4,5].map(i=>kug(.11,i%2?'#8a4a2c':'#a55f38',-.3+(i%3)*.3,.7,-.25+(i>2)*.45,1.2,.35,.9))),VM,false);kominM.meso.position.copy(kg.position);
+  kominM.v=new T.Mesh(spoj([0,1,2,3,4].map(i=>boj(new T.ConeGeometry(.11,.5,5).translate(-.3+i*.15,.38,(i%2)*.24-.12),i%2?'#ffb02e':'#ff7a1c'))),new T.MeshBasicMaterial({vertexColors:true}));kominM.v.position.copy(kg.position);S.add(kominM.v);
+  // stol za marendu
+  const sx=mX(662),sz=mZ(626)-1.5,st=[kut(3.4,.07,.95,'#a37a4c',0,.76,0)];for(const s of[-1,1]){st.push(kut(.09,.76,.8,'#7b5533',s*1.4,.38,0),kut(3.2,.06,.32,'#8d6640',0,.46,s*.85),kut(.09,.46,.28,'#7b5533',s*1.3,.23,.85),kut(.09,.46,.28,'#7b5533',s*1.3,.23,-.85))}const so=me(spoj(st),VM,true);so.position.set(sx,visM(sx,sz),sz);
+  const hr=[];for(let i=0;i<10;i++)hr.push(val(.13,.1,.03,'#f4f1e8',-1.4+(i%5)*.7,.81,i<5?-.28:.28),kug(.06,['#b5552f','#8a9a4a','#caa25a'][i%3],-1.4+(i%5)*.7,.85,i<5?-.28:.28,1,.6,1,6,4));hr.push(kug(.16,'#c58a4a',-.35,.88,0,1.5,.75,1),val(.045,.05,.26,'#35502e',.3,.93,0),val(.045,.05,.26,'#6b1f2a',.95,.93,0),val(.2,.13,.12,'#e8e2d0',-1,.85,0));kominM.stol=me(spoj(hr),VM,false);kominM.stol.position.copy(so.position)}
+const demi=me(spoj([kug(.3,'#3f6b45',0,.32,0,1,1.05,1),val(.3,.31,.34,'#b8935a',0,.22,0),val(.06,.09,.22,'#3f6b45',0,.7,0),val(.045,.045,.08,'#c9a46a',0,.84,0),val(.05,.04,.1,'#e6eef0',.5,.05,.1),val(.05,.04,.1,'#e6eef0',.42,.05,-.25),val(.05,.04,.1,'#e6eef0',-.5,.05,.2)]));
+const KOL=KOLCI.map(k=>{const st=[],uz=[];let L=null;sjeme=44;for(let i=0;i<k.p.length-1;i++){const a=k.p[i],b=k.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l/34));for(let j=0;j<=n;j++){if(j===0&&i)continue;const x=mij(a[0],b[0],j/n),y=mij(a[1],b[1],j/n),X=mX(x),Z=mZ(y),h=visM(X,Z);if(!GOM.some(([gx,gy,A,B])=>((x-gx)/(A+4))**2+((y-gy)/(B+4))**2<1)&&(x-545)*(613-x)<0|(y-608)*(670-y)<0)st.push(val(.035,.05,1.2,'#8b6f4a',X,h+.5,Z,sl(-.06,.06),0,sl(-.06,.06),5),val(.052,.052,.1,'#e8e2d2',X,h+.95,Z,0,0,0,5));if(L)for(const q of[.55,.92])uz.push(L[0],L[1]+q,L[2],X,h+q,Z);L=[X,h,Z]}}
+  me(spoj(st));const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(uz,3));const u=new T.LineSegments(g,new T.LineBasicMaterial({color:'#f4efe0'}));S.add(u);return{k,u}});
+/* dim */
+const dimT=tekst(platno(64,64,g=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'#fffc');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,64,64)}));
+const DIM=[...Array(16)].map((_,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:dimT,transparent:true,depthWrite:false,color:'#e4e1da',opacity:0}));s.i=i;S.add(s);return s});
+/* ---------- vozila ---------- */
+const kotac=(r,w,f='#d8b23a')=>spoj([boj(mj_(new T.CylinderGeometry(r,r,w,16),0,0,0,Math.PI/2),'#1f1f1f'),boj(mj_(new T.CylinderGeometry(r*.55,r*.55,w+.03,12),0,0,0,Math.PI/2),f),...[...Array(14)].map((_,i)=>kut(r*.16,r*.08,w+.02,'#2e2e2e',Math.cos(i/14*6.283)*r,Math.sin(i/14*6.283)*r,0,0,0,i/14*6.283+1.57)),kut(r*.9,.07,w+.05,'#a98a28',0,0,0)]);
+const TRK=(()=>{const g=new T.Group,c='#c23a2a',t='#8f2a1f',b=[];g.rotation.order='YZX';
+  b.push(kut(1.55,.55,.62,c,.75,.95,0),kut(1.45,.12,.68,t,.75,1.26,0),kut(.08,.5,.56,'#2b2b2b',1.55,.92,0),kug(.09,'#fff3c4',1.58,1.08,.2,.5,1,1),kug(.09,'#fff3c4',1.58,1.08,-.2,.5,1,1),kut(1.7,.28,.4,'#3a3a3a',.3,.58,0),kut(.75,.35,.62,'#3a3a3a',-.45,.72,0),val(.035,.035,.8,'#333',.95,1.6,.2),
+    kut(.5,.08,.5,'#26282c',-.5,1.02,0),kut(.08,.45,.5,'#26282c',-.76,1.25,0),val(.03,.03,.5,'#333',0,1.3,0,0,0,.6),boj(mj_(new T.TorusGeometry(.19,.025,6,16),-.14,1.5,0,0,Math.PI/2,0).rotateZ(0),'#1c1c1c'),kut(.9,.06,.3,t,-.45,1.33,.56),kut(.9,.06,.3,t,-.45,1.33,-.56),kut(.06,.35,.3,t,.02,1.17,.56),kut(.06,.35,.3,t,.02,1.17,-.56),kut(.06,1.2,.06,'#333',-.85,1.6,.4),kut(.06,1.2,.06,'#333',-.85,1.6,-.4),kut(.06,.06,.86,'#333',-.85,2.2,0),kut(.5,.06,.08,'#333',-1.15,.5,0));
+  me(spoj(b),VM,true,g);const k=[[-.5,.62,.6,.62,.34],[-.5,.62,-.6,.62,.34],[1.15,.36,.5,.36,.2],[1.15,.36,-.5,.36,.2]].map(q=>{const w=me(kotac(q[3],q[4]),VM,true,g);w.position.set(q[0],q[1],q[2]);w.r=q[3];return w});g.k=k;S.add(g);
+  const p=new T.Group;p.rotation.order='YZX';const d=[kut(3.3,.08,1.9,'#8a6d47',0,.82,0),kut(3.1,.14,.9,'#4a4038',0,.7,0),kut(1.2,.08,.1,'#444',2.1,.62,0)];for(const s of[-1,1])for(const y of[.95,1.12])d.push(kut(3.3,.13,.05,'#7a5c39',0,y,s*.94));for(const s of[-1,1])for(const y of[.95,1.12])d.push(kut(.05,.13,1.9,'#7a5c39',s*1.63,y,0));
+  me(spoj(d),VM,true,p);p.k=[1,-1].map(s=>{const w=me(kotac(.42,.24,'#b8b8b0'),VM,true,p);w.position.set(-.2,.42,s*1.08);w.r=.42;return w});S.add(p);g.p=p;return g})();
+const KAM=(()=>{const g=new T.Group;g.rotation.order='YZX';const b=[kut(6.2,.12,2.2,'#9a958a',-1.2,1.05,0),kut(8.4,.25,.9,'#3a3a3a',0,.75,0),kut(1.9,1.3,2.15,'#2f5e8f',3.3,1.6,0),kut(1.55,.75,2,'#2f5e8f',3.15,2.55,0),kut(.05,.62,1.75,'#a9cbe2',3.95,2.52,0),kut(.9,.5,2.04,'#a9cbe2',3.2,2.55,0),kut(.1,.35,2.1,'#dcdcd6',4.28,1.05,0),kug(.14,'#fff3c4',4.27,1.45,.75,.4,1,1),kug(.14,'#fff3c4',4.27,1.45,-.75,.4,1,1)];
+  for(const s of[-1,1])b.push(kut(6.2,.5,.07,'#e4dfd0',-1.2,1.36,s*1.08));b.push(kut(.07,.5,2.2,'#e4dfd0',-4.28,1.36,0),kut(.07,1.2,2.2,'#e4dfd0',1.88,1.7,0));me(spoj(b),VM,true,g);
+  g.k=[[2.9,1],[2.9,-1],[-2.2,1],[-2.2,-1]].map(([x,s])=>{const w=me(kotac(.52,.34,'#cfcfc8'),VM,true,g);w.position.set(x,.52,s*.95);w.r=.52;return w});g.visible=false;S.add(g);return g})();
+
+/* ---------- kašete, tende ---------- */
+const KW=.86,KH=.36,KD=.6,kasG=(()=>{const c='#2f77a8',d='#256089',a=[kut(KW,.04,KD,d,0,.02,0)];for(const s of[-1,1]){for(const y of[.09,.2,.31])a.push(kut(KW,.08,.03,c,0,y,s*KD/2),kut(.03,.08,KD,c,s*KW/2,y,0));for(const q of[-1,1])a.push(kut(.06,KH,.06,d,s*KW/2,KH/2,q*KD/2))}return spoj(a)})();
+const kasM=ins(kasG,VM,90,true),punM=ins((()=>{sjeme=61;const a=[kut(KW-.06,.24,KD-.06,'#2f2430',0,.15,0)];for(let i=0;i<46;i++)a.push(boj(mj_(new T.OctahedronGeometry(.045,0),sl(-.38,.38),sl(.27,.33),sl(-.25,.25),0,0,0,1,1,1.3),['#33233a','#4a2f45','#6f7f38','#271c28','#84893f'][i%5]));return spoj(a)})(),KM,90,false);
+const tendT=tekst(platno(128,128,g=>{g.fillStyle='#4b9455';g.fillRect(0,0,128,128);for(let i=0;i<128;i+=8){g.fillStyle='#a5d6a566';g.fillRect(i,0,1.6,128);g.fillRect(0,i,128,1.6)}}));
+tendT.wrapS=tendT.wrapT=T.RepeatWrapping;const tendM=new T.MeshLambertMaterial({map:tendT,side:T.DoubleSide}),rolG=spoj([boj(mj_(new T.CylinderGeometry(.17,.17,1.5,9),0,.17,0,0,0,Math.PI/2),'#3d9147'),boj(mj_(new T.CylinderGeometry(.1,.1,1.56,7),0,.19,.05,0,0,Math.PI/2),'#63b06b'),kut(.05,.36,.36,'#d8c9a0',-.4,.17,0),kut(.05,.36,.36,'#d8c9a0',.4,.17,0)]);
+const rolM=ins(rolG,VM,6,true);
+const uljM=new T.MeshLambertMaterial;uljM.onBeforeCompile=s=>{s.uniforms.uK=uK;s.vertexShader='uniform vec3 uK;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ud=distance(uK,(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz);transformed*=clamp(ud/13.,1.,2.5);')};
+const uljG=new T.SphereGeometry(.046,7,5).scale(1,1.3,1),UB=['#3a2540','#5a3350','#7d8c3a','#2b1f30','#99a04c'].map(c=>new T.Color(c));
+
+/* ---------- ljudi: 3D likovi iz istih opisa lica ---------- */
+const {SKIN,HAIRC,SHIRT,shade}=FACE;
+function glava(f){const sk=SKIN[(+f.koza||1)-1],hc=HAIRC[f.boja]||'#5e3b20',r=.185,A=[],D='#231a14',kp=(rr,c,th,nag,y=0,z=0)=>boj(mj_(new T.SphereGeometry(rr,14,8,0,6.284,0,th),0,y,z,nag,0,0,1,1.12,1.03),c);
+  const siri=f.oblik==='bucmasto'?1.12:1;A.push(kug(r,sk,0,0,0,siri,1.13,1,14,11),kug(.04,sk,r*siri,-.01,0,.5,1,.8,6,5),kug(.04,sk,-r*siri,-.01,0,.5,1,.8,6,5),val(.065,.075,.14,sk,0,-.22,-.01));
+  const K=f.kosa;if(K!=='ćelav'){A.push(kp(r*1.09,hc,1.5,K==='zalisci'?-1.15:-.62,K==='zalisci'?-.01:.005,-.012))}
+  if(K==='duga')A.push(kug(.16,hc,0,-.1,-.1,1.25,1.6,.62),kug(.07,hc,.17,-.1,-.02,.6,2,1),kug(.07,hc,-.17,-.1,-.02,.6,2,1));
+  if(K==='rep')A.push(kug(.06,hc,0,.05,-.21),kug(.065,hc,0,-.1,-.24,.9,2.1,.8));
+  if(K==='punđa')A.push(kug(.095,hc,0,.16,-.13));
+  if(K==='čuperak')for(let i=0;i<5;i++)A.push(boj(mj_(new T.ConeGeometry(.05,.13,5),(i-2)*.05,.215-Math.abs(i-2)*.015,.07,.5,0,(2-i)*.25),hc));
+  if(K==='kovrčava')for(let i=0;i<26;i++){const a=i*2.4,y=.95-i/26*1.15,q=Math.sqrt(Math.max(0,1-y*y)),z=Math.cos(a)*q;if(z>.45&&y<.55)continue;A.push(kug(.062,i%3?hc:shade(hc,.12),Math.sin(a)*q*.185,y*.2+.01,z*.185-.01,1,1,1,6,5))}
+  // lice gleda prema +z
+  const oko=(x,o)=>{const z=.163;if(o==='zatv')A.push(kut(.05,.012,.02,D,x,.022,z+.008));else{const v=f.oci==='velike'?1.3:1;A.push(kug(.03*v,'#fbf8f0',x,.022,z-.004,1.05,f.oci==='umorne'?.65:1,.55,8,6),kug(.0165*v,D,x*.97,.02,z+.012,1,1,.5,7,5));if(f.oci==='umorne')A.push(kut(.06,.014,.02,shade(sk,-.18),x,.042,z+.006))}};
+  const O=f.oci;oko(.066,O==='vesele'||O==='škiljave'?'zatv':'');oko(-.066,O==='vesele'||O==='škiljave'||O==='namig'||O==='jedno oko'?'zatv':'');if(O==='jedno oko')A.push(kug(.043,'#1b1b1b',-.066,.022,.158,1.1,1,.5),kut(.37,.012,.012,'#1b1b1b',0,.075,.13,0,0,-.3));
+  const ob=shade(hc,-.15),dh=f.obrve==='debele'?.024:.013;for(const s of[-1,1])A.push(kut(.065,dh,.018,ob,s*.068,f.obrve==='začuđene'?.098:.077,.166,0,0,f.obrve==='ljute'?s*.4:f.obrve==='začuđene'?-s*.2:0));
+  A.push(kug(f.nos==='mali'?.024:.036,f.nos==='crveni'?'#cf5a50':shade(sk,-.07),0,-.025,.186,.95,1.15,1.1,8,6));
+  if(f.rumen==='rumeni')for(const s of[-1,1])A.push(kug(.03,'#e48e86',s*.1,-.045,.142,1,.8,.4,7,5));
+  if(f.brada==='brkovi')for(const s of[-1,1])A.push(kug(.035,hc,s*.034,-.062,.178,1.5,.55,.6,7,5));
+  if(['kratka','puna','neobrijan'].includes(f.brada)){const c=f.brada==='neobrijan'?'#'+new T.Color(sk).lerp(new T.Color(hc),.35).getHexString():hc,R_=r*(f.brada==='puna'?1.13:1.035);A.push(boj(mj_(new T.SphereGeometry(R_,14,6,-.35,3.84,1.98,1.17),0,.0,.0,0,0,0,-siri,1.13,1),c))}
+  const mc=f.sminka==='da'?'#b0303a':'#6e2f2a',my=-.092,mz=.163;if(f.usta==='smijeh')A.push(boj(mj_(new T.CircleGeometry(.05,10,Math.PI,Math.PI),0,my+.018,mz+.013,.12),'#5a1f1c'),kut(.08,.014,.008,'#fff',0,my+.01,mz+.014));else if(f.usta==='smiješak')A.push(boj(mj_(new T.TorusGeometry(.048,.007,4,9,2),0,my+.045,mz,.1,0,Math.PI+.57),mc));else A.push(kut(.07,.013,.012,mc,0,my,mz+.006));
+  if(f.usta==='cigareta')A.push(boj(mj_(new T.CylinderGeometry(.008,.008,.09,5),.05,my,mz+.045,Math.PI/2),'#fff'),kug(.011,'#f0702a',.05,my,mz+.093,1,1,1,5,4));
+  if(f.naocale!=='nema'){const s_=f.naocale==='sunčane';for(const s of[-1,1])A.push(s_?kug(.045,'#16181c',s*.066,.022,.166,1.1,.85,.4,9,6):boj(mj_(new T.TorusGeometry(.042,.006,5,14),s*.066,.022,.182),'#3a3026'));A.push(kut(.05,.01,.01,'#222',0,.03,.185))}
+  const h=f.kapa,kk=(c,n=-.3,th=1.45)=>kp(r*1.15,c,th,n,.012,-.005);
+  if(h==='šilterica')A.push(kk('#2f5e8f',-.12,1.35),boj(mj_(new T.CylinderGeometry(.15,.15,.016,14,1,false,-1.3,2.6),0,.068,.115,.14,0,0,1,1,1.05),'#1f3f62'));
+  if(h==='slamnati šešir')A.push(kk('#d9b968',0,1.3),val(.36,.38,.02,'#d9b968',0,.07,0,-.08,0,0,18),val(.207,.21,.045,'#7a3b1e',0,.09,0,-.08,0,0,14));
+  if(h==='marama')A.push(kk('#b8322a',-.35,1.55),kug(.045,'#b8322a',0,-.02,-.215),kut(.05,.15,.02,'#a02a22',.03,-.1,-.225,.2,0,.2));
+  if(h==='beretka')A.push(kug(.215,'#33302c',.02,.14,-.01,1.05,.42,1.05));
+  if(h==='vunena kapa')A.push(kk('#c75a45',-.22,1.5),boj(mj_(new T.TorusGeometry(.198,.03,6,16),0,.06,-.02,Math.PI/2-.2),'#9c3b2e'),kug(.055,'#e9d9c4',0,.245,-.05));
+  return spoj(A)}
+function covjek(p){const f=(LIK[p.name]||{}).lice||{},sk=SKIN[(+f.koza||1)-1],i=p.i,sh=SHIRT[f.majica]||p.shirt,hl=['#46536b','#5b5346','#3d4a58','#6a5e48','#4b5040'][i%5],si=f.oblik==='bucmasto'?1.18:1,ob='#3b2f26';
+  const g=new T.Group,t=new T.Group;t.position.y=.82;g.add(t);const A=[val(.175*si,.165*si,.5,sh,0,.27,0,0,0,0,12),kug(.175*si,sh,0,.5,0,1,.55,1,12,7),kug(.168*si,hl,0,0,0,1,.6,1,12,6),val(.172*si,.172*si,.05,ob,0,.05,0,0,0,0,12)];const tg=spoj(A);tg.scale(1.12,1,.76);
+  if(p.kind==='r'){const n=[kut(.045,.5,.02,'#f0c419',.1,.3,.143),kut(.045,.5,.02,'#f0c419',-.1,.3,.143),kut(.045,.5,.02,'#f0c419',.1,.3,-.143),kut(.045,.5,.02,'#f0c419',-.1,.3,-.143)];me(spoj([tg,...n]),VM,true,t)}else me(tg,VM,true,t);
+  const gl=me(glava(f),VM,true,t);gl.position.set(0,.83,.01);
+  const ruka=s=>{const r=me(spoj([kug(.068,sh,0,0,0),val(.062,.05,.26,sh,0,-.13,0),val(.042,.036,.26,sk,0,-.38,0),kug(.05,p.kind==='r'?'#f0c419':sk,0,-.53,0,1,1.15,1)]),VM,true,t);r.position.set(s*.235*si,.48,0);return r},noga=s=>{const n=me(spoj([val(.088,.065,.72,hl,0,-.36,0),kut(.1,.1,.24,ob,0,-.75,.04)]),VM,true,g);n.position.set(s*.095,.8,0);return n};
+  const rL=ruka(1),rR=ruka(-1),nL=noga(1),nR=noga(-1),gr=[val(.014,.014,.42,'#c9a35f',0,-.72,0)];for(let k=0;k<6;k++)gr.push(kut(.014,.12,.014,'#e8b52c',-.075+k*.03,-.98,0));gr.push(kut(.19,.03,.03,'#e8b52c',0,-.92,0));const gb=me(spoj(gr),VM,false,rR);gb.visible=false;
+  const dob=p.dob||'',vs=dob==='osnovna škola'?.7:dob==='srednja škola'?.92:.97+((i*37)%10)/110;g.scale.setScalar(vs);g.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
+  return Object.assign(g,{t,gl,rL,rR,nL,nR,gb,vs,ph:i,am:0,X:null,yaw:0,c:[0,0,0,0],nag:0})}
+
+/* ---------- dinamički dio: gradi se za svaki dan ---------- */
+let D=null;const lab=$('lab');
+const spremi=o=>{o.traverse(x=>{if(x.isMesh)x.geometry.dispose()});S.remove(o)};
+const debM=[0,1,2].map(v=>ins(OBL[v].deb,VM,20,true)),jezM=[0,1,2].map(v=>ins(OBL[v].jez,jezMt,20,true)),lisM=[0,1,2].map(v=>ins(OBL[v].lis,maslM,20,false));lisM.forEach(m=>m.castShadow=true);
+function slozi(){if(D){spremi(D.g);lab.textContent=''}D={g:new T.Group,ulj:[]};S.add(D.g);[...debM,...jezM,...lisM].forEach(m=>m.count=0);
+  for(const t of G.trees){const X=mX(t.x),Z=mZ(t.y),h=visM(X,Z),s=t.r/30,v=t.v,a=t.spin*Math.PI/180;t.X=X;t.Z=Z;t.h=h;t.m=s;for(const m of[debM[v],jezM[v],lisM[v]])t.ix=stavi(m,X,h,Z,a,s);t.boja=null;
+    const n=Math.round(cl(130*s*(t.z==='g'&&!s?1:1),70,130)),O=new T.InstancedMesh(uljG,uljM,n);O.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);const ca=Math.cos(a),sa=Math.sin(a);
+    t.O=[];for(let i=0;i<n;i++){const q=OBL[v].O[i];O.setColorAt(i,UB[(i*7+t.id)%5]);t.O.push({x:X+(q[0]*ca+q[2]*sa)*s,y:h+q[1]*s,z:Z+(-q[0]*sa+q[2]*ca)*s,u:Math.random(),w:Math.random(),t:t.state==='done'?-9:null})}
+    t.O.sort(()=>Math.random()-.5);t.oN=t.state==='done'?n:Math.round(t.progress*n);for(let i=0;i<t.oN;i++)t.O[i].t=-9;t.preth=t.oN;O.frustumCulled=true;O.boundingSphere=new T.Sphere(new T.Vector3(X,h+1.8*s,Z),4.2);t.om=O;t.od=true;D.g.add(O);
+    t.tp=t.tarps.map((_,i)=>{const w=t.S/t.need/MJ,d=t.S/MJ,g=new T.PlaneGeometry(w,d,7,12).rotateX(-Math.PI/2),c=tarpSpot(t,i),cx=mX(c.x),cz=mZ(c.y),p=g.attributes.position,cs=Math.cos(t.rot),sn=Math.sin(t.rot),h0=visM(cx,cz),u=g.attributes.uv;
+      for(let k=0;k<p.count;k++){const lx=p.getX(k),lz=p.getZ(k),x=cx+lx*cs-lz*sn,z=cz+lx*sn+lz*cs;p.setY(k,visM(x,z)-h0+.05+.05*Math.sin(lx*3.1+i*2+t.id)*Math.sin(lz*2.7+t.id));u.setXY(k,lx/1.6,lz/1.6)}g.computeVertexNormals();
+      const m=me(g,tendM,false,D.g);m.position.set(cx,h0,cz);m.rotation.y=-t.rot;m.visible=false;m.sk=0;return m});
+    t.bd=mk('div','bd',lab);t.pb=mk('div','pb',lab);t.pbi=mk('i','',t.pb);vis(t.bd,0);vis(t.pb,0)}
+  [...debM,...jezM,...lisM].forEach(m=>{m.instanceMatrix.needsUpdate=true});
+  for(const p of allP()){p.g=covjek(p);D.g.add(p.g);p.bb=mk('div','bb',lab);vis(p.bb,0);p.nm=mk('div','nm',lab);p.nm.textContent=p.name;vis(p.nm,0)}
+  D.pr=me(new T.RingGeometry(3.4,4.2,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffd23c',transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false}),false,D.g);D.pr.position.set(mX(TMK.x),vis_(TMK.x,TMK.y)+.15,mZ(TMK.y));
+  const legni=o=>{const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,visM(o.position.x+p.getX(i),o.position.z+p.getZ(i))-o.position.y+.16)};legni(D.pr);
+  D.cl=me(spoj([new T.RingGeometry(1.1,1.5,30).rotateX(-Math.PI/2),new T.CircleGeometry(.3,14).rotateX(-Math.PI/2)]),new T.MeshBasicMaterial({color:'#d2402c',transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide}),false,D.g);
+  D.lf=G.trees.map(t=>{const o=me(new T.RingGeometry(t.r/MJ*1.05,t.r/MJ*1.05+.22,32).rotateX(-Math.PI/2),D.pr.material,false,D.g);o.position.set(t.X,t.h+.14,t.Z);legni(o);o.visible=false;return o});
+  const tr=G.tractor;TRK.ax=mX(tr.x)-3.9*Math.cos(tr.ang);TRK.az=mZ(tr.y)-3.9*Math.sin(tr.ang);TRK.lx=null;KAM.lx=null}
+function bojiMaslinu(t){const k=t.state==='done'?'d':G.cur&&t.z!==G.cur.z&&t.state==='ready'&&!G.demo?'z':'n';if(t.boja===k)return;t.boja=k;lisM[t.v].setColorAt(t.ix,k==='d'?c4.setRGB(.93,1.06,.78):k==='z'?c4.setRGB(.78,.8,.78):c4.setRGB(1,1,1));lisM[t.v].instanceColor.needsUpdate=true}
+// svaka maslina na grani ostaje na grani dok je netko ne ubere, pa padne na tendu
+function masline(t){const n=t.O.length,cilj=t.state==='done'?n:Math.floor(t.progress*n+1e-6),la=t.tarps.map((x,i)=>x?i:-1).filter(i=>i>=0),kl=la.join()+t.state;
+  if(cilj>t.oN){for(let i=t.oN;i<cilj;i++)t.O[i].t=G.t+Math.random()*.4;t.oN=cilj;t.od=true}
+  if(kl!==t.kl){t.kl=kl;t.od=true}if(!t.od)return;t.od=false;let c=0;
+  for(let i=0;i<n;i++){const o=t.O[i];if(o.t===null||G.t<o.t){M4.makeTranslation(o.x,o.y,o.z);if(o.t!==null)t.od=true}
+    else{if(o.t<0||t.state==='done'||!la.length)continue;const s=tarpSpot(t,la[i%la.length]),w=t.S/t.need*.86,lx=(o.u-.5)*w,ly=(o.w-.5)*t.S*.86,q=loc(t,0,0),cs=Math.cos(t.rot),sn=Math.sin(t.rot),gx=mX(s.x+lx*cs-ly*sn),gz=mZ(s.y+lx*sn+ly*cs),gy=visM(gx,gz)+.1,f=cl((G.t-o.t)/.7,0,1);if(f<1)t.od=true;M4.makeTranslation(mij(o.x,gx,f),mij(o.y,gy,f*f),mij(o.z,gz,f))}
+    t.om.setMatrixAt(c,M4);t.om.setColorAt(c,UB[(i*7+t.id)%5]);c++}
+  t.om.count=c;t.om.instanceMatrix.needsUpdate=true;t.om.instanceColor.needsUpdate=true}
+
+const krK=(a,b,k,dt)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*(1-Math.exp(-k*dt)),mek=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
+const poKarti=a=>Math.atan2(Math.cos(a),Math.sin(a)); // smjer na karti u okret lika
+function vozilo(o,x,y,a,dt){const X=mX(x),Z=mZ(y),c=Math.cos(a),s=Math.sin(a),h=visM(X,Z);o.position.set(X,h,Z);o.rotation.y=-a;o.rotation.z=mek(o.rotation.z,Math.atan2(visM(X+c,Z+s)-visM(X-c,Z-s),2),8,dt);const d=o.lx==null?0:(X-o.lx)*c+(Z-o.lz)*s;o.lx=X;o.lz=Z;for(const k of o.k)k.rotation.z-=d/k.r;return d}
+function lik(p,dt){const g=p.g;g.visible=!p.away;if(p.away)return;const X=mX(p.x),Z=mZ(p.y),tr=G.tractor;const {dr}=G.posada;let sj=false,ruke=null,y=visM(X,Z),cy=null,grab=false,nag=0,gn=0;const T_=G.t+p.i*1.7,st=t=>poKarti(Math.atan2(t.y-p.y,t.x-p.x));
+  if(p.onT&&p===dr&&tr.boarded&&d2(p,tr)<14&&!(tr.solo&&tr.wait>0)){sj=true;TRK.updateMatrixWorld();p4.set(-.5,.52,0).applyMatrix4(TRK.matrixWorld);g.position.copy(p4);g.X=X;g.Z=Z;g.yaw=poKarti(tr.ang);ruke=[-1.25,.12,-1.25,-.12]}
+  else{const d=g.X===null?0:Math.min(.3,Math.hypot(X-g.X,Z-g.Z));g.X=X;g.Z=Z;g.position.set(X,y,Z);g.ph+=d*3.6/g.vs;g.am=mek(g.am,p.walking&&d>.002&&!paused?1:0,9,dt)}
+  const c=p.carry[0],t=p.tree;if(!sj){
+    if(p.busy>0&&p.action==='lay'){nag=.75;ruke=[-1.1+Math.sin(T_*7)*.4,.3,-1.1-Math.sin(T_*7)*.4,-.3]}
+    else if(p.busy>0&&p.action==='pour'){nag=.45;const q=Math.sin(T_*4);ruke=[-1.2+q*.5,.1,-1.2+q*.5,-.1];cy=st(p.task.tree)}
+    else if(c&&c.k==='tarp')ruke=[-.35,0,-2.75,.35];
+    else if(c||(p.onT&&tr.loadAnim>G.t))ruke=[-1.05,.02,-1.05,-.02];
+    else if(p.dragT&&p.atDrag){nag=-.25;ruke=[-1.2,.1,-1.2,-.1];cy=st(p.dragT)}
+    else if(p.kind==='p'&&t&&!p.walking&&t.state==='picking'&&!G.brk){grab=true;cy=st(t);const a=T_*5.5,q=Math.sin(a);ruke=[-2.35-.35*Math.sin(a+1.8),.12,-2.55+.45*q,-.1];gn=-.35}
+    else if(p.special==='cook'&&!p.walking){cy=Math.PI;ruke=[-.9+Math.sin(T_*5)*.25,.05,-1.1-Math.sin(T_*5)*.25,-.05]}
+    else if(G.brk&&!p.walking){const q=G.brk==='pice'?G.drink:{x:579,y:639};cy=st(q);ruke=[-.2,.05,Math.sin(T_*.9)>.45?-2.1:-1.2,.25];gn=0}
+    else if(p.smoke>0)ruke=[-.1,.05,Math.sin(T_*.8)>.3?-2.2:-.5,.3];
+    else if(!p.walking&&(p.chat>0||p.idle)){const q=p.grp?p.grp:null;if(q)cy=st(q);const a=Math.sin(T_*2.3),b=Math.sin(T_*.6)>0;ruke=[b?-.8-.3*a:-.1,.15,b?-.2:-.9+.35*a,-.15];gn=.06*a}
+    g.yaw=krK(g.yaw,cy!==null&&!p.walking?cy:p.walking?poKarti(p.face):g.yaw,9,dt)}
+  const w=Math.sin(g.ph)*g.am,z=sj?0:1;g.rotation.y=g.yaw;g.nL.rotation.x=sj?-1.4:w*.62;g.nR.rotation.x=sj?-1.4:-w*.62;g.nL.rotation.z=sj?.12:0;g.nR.rotation.z=sj?-.12:0;
+  const R_=ruke||[-w*.5,.06,w*.5,-.06];for(let i=0;i<4;i++)g.c[i]=mek(g.c[i],R_[i],12,dt);g.rL.rotation.set(g.c[0],0,g.c[1]);g.rR.rotation.set(g.c[2],0,g.c[3]);
+  g.nag=mek(g.nag,nag,8,dt);g.t.rotation.x=g.nag+g.am*.06*z;g.t.position.y=.82+Math.abs(Math.cos(g.ph))*.035*g.am+Math.sin(T_*1.6)*.004;g.gl.rotation.x=mek(g.gl.rotation.x,gn,6,dt);g.gl.rotation.y=g.am<.2?Math.sin(T_*.37)*.35*(grab?.3:1):0;g.gb.visible=grab}
+
+const _v=new T.Vector3;function ispred(p,f,h,o){const s=p.g.vs,y=p.g.yaw;return o.set(p.g.position.x+Math.sin(y)*f*s,p.g.position.y+h*s,p.g.position.z+Math.cos(y)*f*s)}
+function dinamika(dt){const tr=G.tractor;G.posada=crewT();
+  // traktor i prikolica koja ga prati
+  const d=vozilo(TRK,tr.x,tr.y,tr.ang,dt),hx=TRK.position.x-Math.cos(tr.ang)*1.35,hz=TRK.position.z-Math.sin(tr.ang)*1.35;let dx=hx-TRK.ax,dz=hz-TRK.az,L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;{const c=dx*Math.cos(tr.ang)+dz*Math.sin(tr.ang);if(c<.15){const a=Math.atan2(dz,dx),k=krK(tr.ang,a,20,1),q=tr.ang+cl(Math.atan2(Math.sin(k-tr.ang),Math.cos(k-tr.ang)),-1.4,1.4);dx=Math.cos(q);dz=Math.sin(q)}}
+  TRK.ax=hx-dx*2.6;TRK.az=hz-dz*2.6;const P=TRK.p,pa=Math.atan2(dz,dx),ph=visM(TRK.ax,TRK.az);P.position.set(TRK.ax,ph,TRK.az);P.rotation.y=-pa;P.rotation.z=Math.atan2(visM(TRK.ax+dx,TRK.az+dz)-visM(TRK.ax-dx,TRK.az-dz),2);for(const k of P.k)k.rotation.z-=d/k.r;P.updateMatrixWorld();
+  const k=G.truck;KAM.visible=!!k&&!k.gone;if(KAM.visible){vozilo(KAM,k.x,k.y,k.ang,dt);KAM.updateMatrixWorld()}
+  for(const t of G.trees){bojiMaslinu(t);masline(t);t.tp.forEach((m,i)=>{const on=!!t.tarps[i];m.sk=on?mek(m.sk,1,7,dt):0;m.visible=on;m.scale.set(1,1,Math.max(.05,m.sk))});
+    const lf=!!((t.left||(TUT&&TUT.k===2&&G.cur&&t.z===G.cur.z))&&t.state==='ready'&&!G.queue.includes(t))||G.queue.includes(t)&&t.state==='ready';D.lf[t.id].visible=lf&&!G.demo}
+  D.pr.material.opacity=.6+.35*Math.sin(uT.value*4);D.pr.visible=!!(TUT&&TUT.k===3);const s0=tr.route[0];D.cl.visible=!!s0&&!G.over;if(s0)D.cl.position.set(mX(s0.x),vis_(s0.x,s0.y)+.24,mZ(s0.y));
+  for(const p of allP())lik(p,dt);
+  // kašete i tende
+  kasM.count=punM.count=rolM.count=0;let nP=0,nK=0;const pr=(c,o,x,y,z,ry)=>{_v.set(x,y,z).applyMatrix4(o.matrixWorld);const a=o.rotation.y+ry;stavi(kasM,_v.x,_v.y,_v.z,a,1,1,1,0,0);if(c.full)stavi(punM,_v.x,_v.y,_v.z,a)};
+  const uT_=G.crates.filter(c=>c.state==='tractor').sort((a,b)=>(b.full?1:0)-(a.full?1:0)),np=uT_.filter(c=>c.full).length;
+  uT_.slice(0,Math.max(np,Math.min(uT_.length,np+6))).forEach((c,i)=>{const l=Math.floor(i/9),j=i%9;pr(c,P,-1.15+Math.floor(j/3)*.9,.87+l*.37,-.62+(j%3)*.62,0)});
+  for(const c of G.crates){if(c.state==='truck'){if(KAM.visible){const l=Math.floor(nK/18),j=nK%18;pr(c,KAM,-3.8+Math.floor(j/3)*.95,1.12+l*.37,-.68+(j%3)*.68,0);nK++}continue}
+    if(c.state==='placed'||c.state==='free'||c.state==='prilaz'){const l=c.state==='prilaz'?c.lay||0:0,X=mX(c.x),Z=mZ(c.y),sl_=c.state==='prilaz',a=sl_?0:((c.i*7)%5-2)*.05,y=visM(X,Z)+l*.37+.02;stavi(kasM,X,y,Z,a);if(c.full)stavi(punM,X,y,Z,a)}}
+  for(const p of people())p.carry.forEach((c,i)=>{if(c.k==='crate'){ispred(p,.52,.86+i*.38,_v);stavi(kasM,_v.x,_v.y,_v.z,p.g.yaw);if(c.full)stavi(punM,_v.x,_v.y,_v.z,p.g.yaw)}else{ispred(p,0,1.36,_v);stavi(rolM,_v.x-Math.cos(p.g.yaw)*.24,_v.y,_v.z+Math.sin(p.g.yaw)*.24,p.g.yaw+Math.PI/2)}});
+  if(tr.loadAnim>G.t)for(const p of G.posada.ld)if(p.onT&&!p.carry.length&&Math.sin(G.t*9+p.i)>-.2){ispred(p,.52,.86,_v);stavi(kasM,_v.x,_v.y,_v.z,p.g.yaw);stavi(punM,_v.x,_v.y,_v.z,p.g.yaw)}
+  let nt=0;for(const c of G.tarps){if(c.state==='free'){const X=mX(c.x),Z=mZ(c.y);stavi(rolM,X,visM(X,Z)+.03,Z,c.i)}else if(c.state==='tractor'){_v.set(1.25-(nt%2)*.32,.87+Math.floor(nt/2)*.3,0).applyMatrix4(P.matrixWorld);stavi(rolM,_v.x,_v.y,_v.z,P.rotation.y+Math.PI/2);nt++}}
+  for(const m of[kasM,punM,rolM])m.instanceMatrix.needsUpdate=true;
+  // komin, stol, piće, kolci
+  const va=G.clock>=10.5*60&&G.clock<11*60+40;kominM.v.visible=va;kominM.v.scale.y=.8+.3*Math.sin(uT.value*11);kominM.meso.visible=va&&G.clock>10*60+45;kominM.stol.visible=!!G.ev.cook&&G.clock<12*60+10;demi.visible=G.brk==='pice';if(demi.visible)demi.position.set(mX(G.drink.x),vis_(G.drink.x,G.drink.y),mZ(G.drink.y));
+  DIM.forEach(s=>{const f=(uT.value*.22+s.i/16)%1;s.visible=va||(s.i<5&&KAM.visible);if(!s.visible)return;const q=va?[mX(527),vis_(527,638)+.9,mZ(638)]:[KAM.position.x,KAM.position.y+.5,KAM.position.z];s.position.set(q[0]+f*2.6+Math.sin(f*9+s.i)*.25,q[1]+f*(va?5.5:1.6),q[2]-f*.8);s.scale.setScalar(.35+f*2.4);s.material.opacity=.5*Math.min(1,f*8)*(1-f)});
+  for(const q of KOL)q.u.visible=!(fieldOpenZ(q.k.a)&&fieldOpenZ(q.k.b))}
+function mk(tag,cls,parent){const e=document.createElement(tag);if(cls)e.className=cls;parent.appendChild(e);return e}
+function setT(e,v){if(e._t!==v){e.style.transform=v;e._t=v}}
+function vis(e,on){on=!!on;if(e._v!==on){e.hidden=!on;e._v=on}}
+function txt(e,s){if(e._s!==s){e.textContent=s;e._s=s}}
+function sayFor(p){
+  if(p.sayTo&&G.t>=p.sayFrom&&G.t<p.sayTo)return p.sayText;
+  if(p.special==='cook')return pickOwn(TXT.kuhari,p,G.t/6+p.i);
+  if(p.special==='fetch'){const l=TXT.pice_po||[];return tx(l[p.fstep==='back'?Math.min(1,l.length-1):0]||'')||null}
+  if(G.brk==='marenda'&&p.walking)return Math.floor(G.t/2.5+p.i)%3===0?pickLine(TXT.idu,p,G.t/7.5+p.i):null;
+  if(G.brk==='marenda')return Math.floor(G.t/3+p.i)%4===0?pickLine(notSelf(TXT.marenda,p),p,G.t/12+p.i):null;
+  if(G.brk==='pice')return Math.floor(G.t/3+p.i)%4===0?pickLine(TXT.pice,p,G.t/9+p.i):null;
+  if(p.kind==='p'&&(p.chat>0||p.idle))return Math.floor(G.t/2.5+p.i)%3===0?pickLine(notSelf(TXT.pricaju,p),p,G.t/7.5+p.i*2):null;
+  if(p.kind==='p'&&p.tree&&!p.walking)return Math.floor(G.t/3+p.i*1.7)%6===0?pickLine(notSelf(TXT.beru,p),p,G.t/18+p.i*3):null;
+  if(p.kind==='p'&&p.cmd&&p.cmd.state!=='picking')return pickLine(TXT.poslani,p,p.i);
+  return null}
+/* ---------- sučelje ---------- */
+let toastT=null;function toast(s){const el=$('toast');el.textContent=s;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),4000)}
+const HINTS={r:'Dodiruj masline redom berbe, ponovni dodir briše. Pritisak na Postavi tende doda najbližu.',t:'Povuci prstom za volan ili dodirni mjesto. S parkiranog traktora brže se uzimaju tende i kašete.'};
+function setTool(t){const b=tool;tool=t;if(t==='t'&&b!=='t'&&!(TUT&&TUT.k===3))pogled('traktor');else if(t!=='t'&&b==='t'&&V.m==='traktor')pogled(V.prev);if(G&&t!=='t'&&J.on)stopJoy();$('tR').classList.toggle('on',t==='r');$('tT').classList.toggle('on',t==='t');$('hint').textContent=HINTS[t]}
+$('tR').onclick=()=>{if(!G||G.over){setTool('r');return}
+  // već u načinu tende: svaki novi pritisak doda najbližu neobranu maslinu u red
+  if(tool==='r'&&G.cur&&!(TUT&&TUT.k<2)&&!(TUT&&TUT.k===2&&!G.queue.length)){const last=G.queue[G.queue.length-1]||G.runners.find(r=>!r.onT)||G.tractor;
+    const c=G.trees.filter(t=>t.state==='ready'&&t.z===G.cur.z&&!G.queue.includes(t)).sort((a,b)=>(b.left?1:0)-(a.left?1:0)||d2(a,last)-d2(b,last))[0];
+    if(c){c.help=Math.random()<.2;G.queue.push(c);toast('Dodana najbliža maslina: broj '+G.queue.length)}else toast('Nema više neobranih maslina na ovom polju');return}
+  setTool('r');if(!(TUT&&TUT.k>=1))toast('Dodiruj masline redom kojim ih želiš brati. Pritisni opet: doda se najbliža.')};function enterTractor(){setTool('t');if(G&&!G.over){const {dr}=crewT();if(dr&&!dr.onT)say(dr,'Evo me!',G.t,2);toast((dr?dr.name+' ide na traktor. ':'')+'Povuci prstom za volan ili dodirni mjesto.')}}
+// Vozi traktor: dodir uključi vožnju; dok je uključena, drži tipku i vuci = volan na samoj tipki, kratki dodir = kraj vožnje
+{const b=$('tT');let bp=null;
+ b.addEventListener('pointerdown',e=>{if(!G||G.over)return;e.preventDefault();
+   if(tool!=='t'){bp={off:true};return}
+   bp={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};try{b.setPointerCapture(e.pointerId)}catch(_){}
+   startJoy({sx:e.clientX,sy:e.clientY})});
+ b.addEventListener('pointermove',e=>{if(!bp||bp.off||!J.on)return;let jx=e.clientX-bp.x,jy=e.clientY-bp.y;const l=Math.hypot(jx,jy);if(l>8)bp.moved=true;if(l>38){jx*=38/l;jy*=38/l}J.dx=jx;J.dy=jy;joyDom()});
+ const up=e=>{if(!bp)return;const q=bp;bp=null;if(q.off){if(e.type==='pointerup')enterTractor();return}
+   if(J.on)stopJoy();if(e.type==='pointerup'&&!q.moved&&performance.now()-q.t<350)setTool('r')};
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);}
+$('bCollect').onclick=()=>{if(!G||G.over||G.stopped)return;if(TUT&&TUT.k===5){TUT.k=55;TUT.go=0;speed=1;$('bSpeed').textContent='▶▶ 1×';$('bSpeed').classList.remove('on');tutShow();setPause(false)}const tr=G.tractor;if(tr.final)return;
+  if(tr.route.length&&!tr.route.every(x=>x.man)){toast('Traktor je već u turi');return}
+  tr.sel=false;if(tool==='t')setTool('r');tr.route=[];collect(false);if(tr.route.length)toast('Ive, Toni i Dario kreću u turu po kašete')};
+let TXTON=true;try{TXTON=localStorage.getItem('berba-tekst')!=='0'}catch(_){}
+$('bPause').onclick=()=>{paused=!paused;$('bPause').textContent=paused?'▶':'❚❚'};
+// ubrzanje: svaki pritisak 1× → 2× → 3× → 4× → 1×
+$('bSpeed').onclick=()=>{speed=speed%4+1;$('bSpeed').textContent='▶▶ '+speed+'×';$('bSpeed').classList.toggle('on',speed>1)};
+function showMenu(){$('endOv').hidden=true;$('startOv').hidden=false;$('startOv').scrollTop=0;zatvori();document.body.classList.add('menu');if(typeof buildCrew==='function')buildCrew()}
+const CKEY='berba-ekipa-v6';let MUSTI=[];const ALLN=NP.concat(NR),STALNI=['Pero','Neno','Nikša'];
+function buildCrew(){let sel=null;try{sel=JSON.parse(localStorage.getItem(CKEY)||'null')}catch(_){}
+  const SV=loadSave(),day=SV?SV.day:1,dn=new Set(SV?SV.done:[]);
+  const f=day>3?null:fieldOpen(ASSETS.trees.map((d,i)=>({z:d.z,state:dn.has(i)?'done':'ready'})));
+  const host=f?f.v:null,fam=host?hostFamily(host):new Set();
+  MUSTI=ALLN.map((n,i)=>STALNI.includes(n)?i:-1).filter(i=>i>=0);
+  if(!Array.isArray(sel))sel=ALLN.map((n,i)=>i);
+  if(!sel.some(i=>i>=NP.length))sel=sel.concat(NR.map((n,k)=>NP.length+k)); // stari izbor: Toni i Ive dolaze
+  sel=[...new Set(sel.concat(MUSTI))];
+  // obitelj domaćina dolazi taj dan: označi je (ali se može odznačiti)
+  if(host&&localStorage.getItem('berba-fam-day')!==String(day)+host){fam.forEach(n=>{const i=ALLN.indexOf(n);if(i>=0&&!isKid(n)&&!sel.includes(i))sel.push(i)});try{localStorage.setItem('berba-fam-day',String(day)+host)}catch(_){}}
+  const ord=ALLN.map((n,i)=>i).sort((a,b)=>ALLN[a].localeCompare(ALLN[b],'hr')||a-b);
+  $('crewList').innerHTML=ord.map(i=>`<label class="${MUSTI.includes(i)?'must':isKid(ALLN[i])?'un':''}"><input type="checkbox" id="cw${i}" value="${i}"${sel.includes(i)?' checked':''}${MUSTI.includes(i)?' disabled':''}><img alt="" src="${faceUrl(ALLN[i])}"><span>${ALLN[i]}</span></label>`).join('');
+  drawTree();
+  $('dayInfo').innerHTML=f?`<b>Dan ${day} · ${f.ime}</b>Domaćin je ${host}. Njegova obitelj je unaprijed označena, a djeca stižu iz škole u 14 h.`:`<b>Berba je gotova!</b>Tri dana su prošla. Kreni ispočetka s novom berbom.`;
+  $('mDay').innerHTML=!f?'Nova berba':day>1?'Nastavi: dan '+day:'Započni berbu';$('mDay').dataset.fin=f?'':'1';
+  const nb=!!SV&&(day>1||SV.done.length>0)&&!!f;vis($('mNew'),nb);$('mNew').parentNode.classList.toggle('both',nb);crewCount()}
+// cjelovito obiteljsko stablo: tri brata (i sestra s Mikom), pa djeca i unuci
+function drawTree(){const el=$('ftree');if(!el)return;
+  const kids=n=>LJ.filter(c=>(c.roditelji||[]).includes(n)).map(c=>c.ime);
+  const node=n=>{const L=LIK[n]||{};const ch=[...new Set(kids(n).concat(L.partner?kids(L.partner):[]))].sort((a,b)=>(LIK[a]&&isKid(a))-(LIK[b]&&isKid(b))||a.localeCompare(b,'hr'));return {a:n,b:L.partner||'',c:ch.map(node)}};
+  const roots=['Pero','Neno','Nikša'].map(node);roots.push({a:'sestra',b:'Miko',c:[],x:1});
+  const UW=70,BH=30,LG=58,TOP=34;let col=0;
+  const lay=(n,d)=>{n.d=d;if(!n.c.length){n.cx=col*UW+UW/2;col++}else{n.c.forEach(c=>lay(c,d+1));n.cx=(n.c[0].cx+n.c[n.c.length-1].cx)/2}};
+  roots.forEach(r=>lay(r,0));const Wd=col*UW+8,Hd=TOP+2*(BH+LG)+BH+6;
+  let out=`<svg width="${Wd}" height="${Hd}" viewBox="0 0 ${Wd} ${Hd}" font-family="Alegreya Sans,system-ui,sans-serif" font-size="10.5">`;
+  const y=d=>TOP+d*(BH+LG);
+  out+=`<text x="${(roots[0].cx+roots[3].cx)/2}" y="11" text-anchor="middle" fill="#6f654d" font-size="10">braća i sestra</text><path d="M${roots[0].cx} ${TOP-8}H${roots[3].cx}" stroke="#a89a75" stroke-width="1.4" fill="none"/>`;
+  const draw=n=>{const Y=y(n.d);if(n.d===0)out+=`<path d="M${n.cx} ${TOP-8}V${Y}" stroke="#a89a75" stroke-width="1.4"/>`;
+    const w=UW-8,kid=isKid(n.a);out+=`<rect x="${n.cx-w/2}" y="${Y}" width="${w}" height="${BH}" rx="6" fill="${n.x?'#f2ede0':STALNI.includes(n.a)?'#ece4d0':'#fff'}" stroke="#c9b98f"${n.x?' stroke-dasharray="3 2"':''}/>`;
+    out+=`<text x="${n.cx}" y="${Y+(n.b?12:19)}" text-anchor="middle" fill="#2b281d"${kid?' font-style="italic"':''}${STALNI.includes(n.a)?' font-weight="700"':''}>${n.a}</text>`;
+    if(n.b)out+=`<text x="${n.cx}" y="${Y+25}" text-anchor="middle" fill="#6f654d" font-size="9.5">+ ${n.b}</text>`;
+    if(n.c.length){const mid=Y+BH+LG/2;out+=`<path d="M${n.cx} ${Y+BH}V${mid}M${n.c[0].cx} ${mid}H${n.c[n.c.length-1].cx}" stroke="#a89a75" stroke-width="1.4" fill="none"/>`;
+      n.c.forEach(c=>{out+=`<path d="M${c.cx} ${mid}V${y(c.d)}" stroke="#a89a75" stroke-width="1.4"/>`;draw(c)})}};
+  roots.forEach(draw);el.innerHTML=out+'</svg><p class="cpn">Samo pregled. Povuci lijevo-desno. Sestra braće još nije u igri.</p>'}
+function crewIdx(){return [...document.querySelectorAll('#crewList input:checked')].map(c=>+c.value)}
+function crewNames(){return crewIdx().map(i=>ALLN[i])}
+function crewCount(){const n=crewNames().length;$('crewN').textContent=n+(n===1?' berač':n<5&&n>1?' berača':' berača');try{localStorage.setItem(CKEY,JSON.stringify(crewIdx()))}catch(_){}}
+$('crewList').addEventListener('change',crewCount);
+let nbArm=false;$('mNew').onclick=e=>{if(!nbArm){nbArm=true;$('mNew').innerHTML='Sigurno? Dodirni opet';setTimeout(()=>{nbArm=false;$('mNew').innerHTML='Nova berba'},3000);return}nbArm=false;$('mNew').innerHTML='Nova berba';writeSave(freshSave());buildCrew();toast('Nova berba: Dan 1')};
+buildCrew();
+function startGame(m){if(crewNames().length<3){toast('Treba barem 3 berača');showMenu();return}const SV0=loadSave(),fresh=!SV0||(SV0.day===1&&!SV0.done.length);try{document.body.classList.remove('menu');$('startOv').hidden=true;newGame(m);pogled('karta');uokviri();TUT=null;tutShow();if(fresh)tutOffer()}catch(e){toast('Greška: '+e.message);showMenu()}}
+$('mDay').onclick=()=>{if($('mDay').dataset.fin){writeSave(freshSave());buildCrew();return}startGame('day')};
+const J={on:false,x:0,y:0,dx:0,dy:0};
+function stopJoy(){J.on=false;J.dx=J.dy=0;joyDom()}
+function joyDom(){const el=$('joy');vis(el,J.on);if(!J.on)return;
+  el.style.transform=`translate(${J.x}px,${J.y}px)`;
+  const rot=J.dx||J.dy?Math.atan2(J.dx,-J.dy)*180/Math.PI:0;el.firstChild.style.transform=`rotate(${rot.toFixed(0)}deg)`;el.lastChild.style.transform=`translate(${J.dx.toFixed(0)}px,${J.dy.toFixed(0)}px)`}
+function hud(){if(!G)return;
+  $('clock').textContent=hm(G.clock);
+  const done=G.trees.filter(t=>t.state==='done').length,full=G.crates.filter(c=>c.full).length,inT=G.crates.filter(c=>c.state==='prilaz').length;
+  const freeT=G.tarps.filter(t=>t.state==='free'||t.state==='tractor').length;
+  const _h=`<span class="chip"><span>Obrano</span><b>${done}/${G.trees.length}</b></span><span class="chip"><span>Kašete</span><b>${full} · ${Math.round(kgOf(G.crates.filter(c=>c.full)))} kg</b></span><span class="chip"><span>Prilaz</span><b>${inT}</b></span><span class="chip"><span>Tende</span><b>${freeT}/6</b></span>`;if($('stats').innerHTML!==_h)$('stats').innerHTML=_h}
+/* ---------- kratki tutorial (samo na početku nove igre) ---------- */
+let TUT=null;const TMK={x:400,y:860};
+const TSTEP={
+ 1:{h:'Dobrodošli',t:'Ovo je Perovo polje. Danas beremo masline.',btn:'Dalje',pause:true},
+ 2:{h:'Redoslijed berbe',t:'Dodiruj masline redom kojim ih želiš brati. Toni i Ive nose tende po tim brojevima. Označi barem 3.',hl:'tR',pause:true},
+ 3:{h:'Traktor nasred polja',t:'Pritisni Vozi traktor i dovezi ga u žuti krug: povuci prstom za volan ili dodirni krug. Ive ga parkira ondje, pa su tende i kašete bliže.',hl:'tT'},
+ 4:{h:'Ubrzanje',t:'Dok beru, možeš ubrzati igru. ▶▶ mijenja brzinu od 1× do 4×. Čekamo prvu punu kašetu.',hl:'bSpeed'},
+ 5:{h:'Skupljanje kašeta',t:'Prva puna kašeta! Pritisni Skupi kašete. Ive, Toni i Dario traktorom je odvezu na prilaz. Što prije stigne, to je ulje bolje.',hl:'bCollect',pause:true},
+ 6:{h:'Raspored dana',t:'Od 11 do 12 h marenda, do tada se bere.<br>U 13:30 kratka pauza za piće.<br>U 15 h traktor automatski ide po kašete, ako ga ne pošalješ sam.<br>U 16 h dolazi kamion iz uljare i odvozi kašete s prilaza.',btn:'Dalje',pause:true},
+ 7:{h:'Ekipa izbliza',t:'Dva prsta zumiraju, okreću i naginju pogled. Tipkom Hodaj silaziš među masline i možeš i sam brati.<br>Ekipa će i sama brati, ali puno brže ide ako im pripremiš tende.',btn:'Kreni',zoom:true}};
+function bigSay(h){const el=$('big');el.innerHTML=h;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3200)}
+function setPause(p){paused=p;$('bPause').textContent=p?'▶':'❚❚'}
+function tutOffer(){TUT={k:0};setPause(true);const el=$('tut');el.hidden=false;
+  el.innerHTML='<b>Prva njiva</b>Želiš li kratke upute?<div class="tb2"><button id="tSkip">Preskoči</button><button id="tGo" class="k">Pokaži</button></div>';
+  $('tSkip').onclick=()=>{TUT=null;tutShow();setPause(false)};$('tGo').onclick=()=>{TUT.k=1;tutShow()}}
+function tutNext(){if(!TUT)return;TUT.k=TUT.k===55?6:TUT.k+1;if(TUT.k>7){TUT=null;tutShow();setPause(false);bigSay('Ča me gledaš?<br>Homo skupljat masline!');return}tutShow()}
+function tutNames(t){if(!G)return t;const {dr}=crewT(),ns=G.runners.map(r=>r.name),all=people().map(p=>p.name);
+  const runners=ns.length===2?ns.join(' i '):ns.length?ns[0]:'Ivana i pomoćnici';const crew=[dr&&dr.name].concat(['Toni','Dario'].filter(n=>all.includes(n)&&(!dr||dr.name!==n))).filter(Boolean);
+  const crewS=crew.length>1?crew.slice(0,-1).join(', ')+' i '+crew[crew.length-1]:crew[0]||'Ekipa';
+  return t.replace('Ive, Toni i Dario',crewS).replace('Toni i Ive nose',runners+(ns.length===1?' nosi':' nose')).replace('Ive ga parkira',(dr?dr.name:'Netko')+' ga parkira')}
+function tutShow(){$('tutX').hidden=!(TUT&&TUT.k>=1);document.body.classList.toggle('tuton',!!(TUT&&TUT.k>=1));if(TUT)TUT.at=performance.now();if(TUT&&TUT.k===5&&tool==='t')setTool('r');document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));const el=$('tut');
+  if(!TUT||!TUT.k||TUT.k===55){if(!TUT||TUT.k===55)el.hidden=true;return}const st=TSTEP[TUT.k];el.hidden=false;
+  el.innerHTML='<b>'+st.h+'</b>'+tutNames(st.t)+(st.btn?'<div class="tb2"><button class="k" id="tNext">'+st.btn+'</button></div>':'');
+  if(st.zoom){const ps=people().filter(p=>!p.onT);const n=ps.length||1;pogled('karta');V.x=mX(ps.reduce((a,p)=>a+p.x,0)/n);V.z=mZ(ps.reduce((a,p)=>a+p.y,0)/n);V.d=24;V.pit=.6}
+  if(st.btn)$('tNext').onclick=tutNext;if(st.hl)$(st.hl).classList.add('hl');setPause(!!st.pause);
+}
+// koraci koji čekaju da se nešto dogodi
+function tutTick(){if(!TUT||!G)return;const tr=G.tractor;
+  if(TUT.k===2&&G.queue.length>=3)tutNext();
+  else if(TUT.k===2&&G.queue.length>=1&&!TUT.more){TUT.more=1;$('tut').innerHTML='<b>Redoslijed berbe</b>Označi još dvije. Dodirni ih sam, ili pritisni opet <i>Postavi tende</i> pa će se označiti najbliža.'}
+  else if(TUT.k===3&&TUT.sent&&!tr.route.length&&tr.boarded&&!J.on){
+    // dalje tek kad traktor stoji u žutom krugu
+    if(Math.hypot(tr.x-TMK.x,tr.y-TMK.y)<80){setTool('r');tutNext()}
+    else if(!TUT.warn){TUT.warn=1;toast('Dovezi traktor u žuti krug')}}
+  else if(TUT.k===3&&(tr.route.length||J.on))TUT.warn=0;
+  else if(TUT.k===4&&G.crates.some(c=>c.full)&&performance.now()-TUT.at>5000)tutNext()
+  else if(TUT.k===55){if(tr.route.length)TUT.go=1;else if(TUT.go||G.t>(TUT.t55||(TUT.t55=G.t+3))){tutNext()}}}
+setInterval(tutTick,250);
+$('tutX').onclick=()=>{TUT=null;tutShow();if(tool==='t')setTool('r');setPause(false);toast('Upute preskočene')};
+/* info */
+const info=$('info');$('iBtn').onclick=()=>{info.hidden=false};$('iClose').onclick=()=>{info.hidden=true};
+info.addEventListener('click',e=>{if(e.target===info)info.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')info.hidden=true});
+/* ---------- pogledi: odozgo, hodanje, iza traktora ---------- */
+const V={m:'karta',prev:'karta',x:0,z:0,d:70,yaw:0,pit:.95,hx:0,hz:0,hy:0,hyaw:2.9,hpit:-.05,ko:0,ky:0,bl:1,bP:new T.Vector3,bQ:new T.Quaternion},IMENA={karta:'Odozgo',hod:'Hodaj',traktor:'Iza traktora'};let SW=1,SH=1,imena=false;
+try{kval=localStorage.getItem('berba-3d-kval')||'Lijepo';imena=localStorage.getItem('berba-3d-imena')==='1'}catch(_){}
+const pamti=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+const kamKut=()=>{const y=-cam.rotation.y;return Math.atan2(-Math.cos(y),Math.sin(y))}; // kamo gleda kamera, kao smjer na karti
+let omj=1.5;function mjeri(){SW=innerWidth;SH=innerHeight;cam.aspect=SW/SH;cam.fov=SW<SH?62:50;cam.updateProjectionMatrix();R.setPixelRatio(Math.min(devicePixelRatio||1,kval==='Brzo'?1:omj));R.setSize(SW,SH,false);if(V.m==='karta')V.pit=cl(V.pit,.12,1.45)}
+addEventListener('resize',mjeri);
+function uokviri(sve){const ts=sve||!G.cur?G.trees:G.trees.filter(t=>t.z===G.cur.z);let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const t of ts){a=Math.min(a,t.X-3);b=Math.max(b,t.X+3);c=Math.min(c,t.Z-3);d=Math.max(d,t.Z+3)}
+  V.yaw=0;V.pit=SW<SH?.92:.8;const tv=Math.tan(cam.fov*Math.PI/360),th=tv*cam.aspect;V.d=cl(Math.max((b-a)/2/th*.92,(d-c)/2/tv*1.05),18,130);V.x=(a+b)/2;V.z=(c+d)/2+V.d*.05}
+function pogled(m){if(V.m===m)return;V.bP.copy(cam.position);V.bQ.copy(cam.quaternion);V.bl=TIHO?1:0;if(m==='traktor')V.prev=V.m;
+  if(m==='hod'){let x=kX(V.x),y=kY(V.z);if(V.m==='traktor'){x=G.tractor.x;y=G.tractor.y+62}const sl_=(u,v)=>smije(u,v)&&!G.trees.some(t=>Math.hypot(t.x-u,t.y-v)<t.r+24);if(!sl_(x,y)){let n=0;for(let r=10;r<420&&!n;r+=10)for(let a=0;a<6.28&&!n;a+=.4){const u=x+Math.cos(a)*r,v=y+Math.sin(a)*r;if(inPolyG(u,v,FENCE)&&sl_(u,v)){x=u;y=v;n=1}}if(!n){x=700;y=690}}
+    V.hx=mX(x);V.hz=mZ(y);V.hy=visM(V.hx,V.hz);V.hpit=-.02;const t=G.trees.filter(t=>t.state!=='done').sort((a,b)=>Math.hypot(a.X-V.hx,a.Z-V.hz)-Math.hypot(b.X-V.hx,b.Z-V.hz))[0];if(t)V.hyaw=Math.atan2(t.X-V.hx,-(t.Z-V.hz));if(!V.rek){V.rek=1;toast((matchMedia('(pointer:coarse)').matches?'Lijevi prst hoda, desni gleda.':'Tipke WASD hodaju, mišem povuci za pogled.')+' Uz maslinu s tendom možeš i sam brati.')}}
+  if(m==='traktor'){V.ko=0;V.ky=G.tractor.ang+Math.PI/2}
+  if(m==='karta'&&V.m==='hod'){V.x=V.hx;V.z=V.hz;V.d=30;V.yaw=V.hyaw;V.pit=.7}else if(m==='karta'&&V.m==='traktor'){V.x=mX(G.tractor.x);V.z=mZ(G.tractor.y);V.d=Math.max(V.d,40)}
+  V.m=m;$('gV').textContent=m==='karta'?'Hodaj':'Odozgo';if(m!=='hod'){HO.on=false;$('pal').hidden=true}}
+$('gV').onclick=()=>{$('gV').blur();if(tool==='t')setTool('r');pogled(V.m==='karta'?'hod':'karta')};
+// hodanje: zidovi, debla, kućica i gomile su čvrsti
+const smije=(x,y)=>{if(x<-150||x>1230||y<-150||y>1620)return false;for(const w of WALLS)if(segD(x,y,w)<9)return false;if(x>HOUSE.x-5&&x<HOUSE.x+HOUSE.w+5&&y>HOUSE.y-5&&y<HOUSE.y+HOUSE.h+5)return false;for(const[a,b,r]of ROUND)if(Math.hypot(x-a,y-b)<r+2)return false;for(const[a,b,A,B]of GOM)if(((x-a)/(A+3))**2+((y-b)/(B+3))**2<1)return false;for(const t of ASSETS.trees)if(Math.hypot(x-t.x,y-t.y)<8)return false;return Math.hypot(x-G.tractor.x,y-G.tractor.y)>24};
+const HO={on:false,x:0,y:0,beri:false},tip=new Set;
+function hodaj(dt){let x=HO.on?HO.x:0,y=HO.on?HO.y:0;const t=(a,b)=>tip.has(a)||tip.has(b);x+=(t('d','ArrowRight')?1:0)-(t('a','ArrowLeft')?1:0);y+=(t('s','ArrowDown')?1:0)-(t('w','ArrowUp')?1:0);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
+  const v=(tip.has('shift')?6.5:3.6)*dt,c=Math.cos(V.hyaw),s=Math.sin(V.hyaw),dx=(x*c-y*s)*v,dz=(x*s+y*c)*v;const dalje=(X,Z)=>smije(kX(X),kY(Z))||!smije(kX(V.hx),kY(V.hz));
+  if(dalje(V.hx+dx,V.hz+dz)){V.hx+=dx;V.hz+=dz}else if(dalje(V.hx+dx,V.hz))V.hx+=dx;else if(dalje(V.hx,V.hz+dz))V.hz+=dz;V.hod=(V.hod||0)+Math.hypot(dx,dz);V.kr=mek(V.kr||0,l>.1&&!TIHO?1:0,6,dt);V.hy=mek(V.hy,visM(V.hx,V.hz),14,dt)}
+const kP=new T.Vector3,kE=new T.Euler(0,0,0,'YXZ'),kQ=new T.Quaternion;
+function kamera(dt){if(document.body.classList.contains('menu')){const a=(TIHO?0:uT.value*.035)+.5;kP.set(-2+Math.sin(a)*40,visM(0,0)+19,4+Math.cos(a)*44);cam.position.copy(kP);cam.lookAt(-2,-2.5-(SW<SH?9:4),0);return}
+  uBl.value=V.m==='traktor'?9.5:2.6;let y,p;if(V.m==='karta'){V.x=cl(V.x,-60,60);V.z=cl(V.z,-62,66);V.d=cl(V.d,6,140);y=V.yaw;p=-V.pit;const h=visM(V.x,V.z)+1,c=Math.cos(V.pit)*V.d;kP.set(V.x-Math.sin(y)*c,h+Math.sin(V.pit)*V.d,V.z+Math.cos(y)*c);kP.y=Math.max(kP.y,visM(kP.x,kP.z)+1.4)}
+  else if(V.m==='hod'){hodaj(dt);y=V.hyaw;p=V.hpit;kP.set(V.hx,V.hy+1.66+Math.sin(V.hod*4.4)*.028*V.kr,V.hz)}
+  else{const tr=G.tractor;V.ky=krK(V.ky,tr.ang+Math.PI/2,2.2,dt);y=V.ky+V.ko;p=-.52;const X=TRK.position.x,Z=TRK.position.z,d=SW<SH?10.5:9.5;kP.set(X-Math.sin(y)*d,visM(X,Z)+7.6,Z+Math.cos(y)*d);kP.y=Math.max(kP.y,visM(kP.x,kP.z)+2)}
+  kQ.setFromEuler(kE.set(p,-y,0));if(V.bl<1){V.bl=Math.min(1,V.bl+dt/.9);const e=glat(0,1,V.bl);cam.position.lerpVectors(V.bP,kP,e);cam.quaternion.slerpQuaternions(V.bQ,kQ,e)}else{cam.position.copy(kP);cam.quaternion.copy(kQ)}}
+
+/* ---------- natpisi iznad scene ---------- */
+const pv=new T.Vector3;let pvD=0;function naEkran(X,Y,Z){pv.set(X,Y,Z);pvD=pv.distanceTo(cam.position);pv.project(cam);return pv.z<1&&Math.abs(pv.x)<1.15&&Math.abs(pv.y)<1.15?[(pv.x*.5+.5)*SW,(.5-pv.y*.5)*SH]:null}
+const na=(e,q,k='translate(-50%,-100%)')=>setT(e,`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) ${k}`);
+function natpisi(){for(const t of G.trees){const qi=G.queue.indexOf(t),b=qi>=0?String(qi+1):t.state==='picked'?'↓':null;const q=b||t.state==='picking'?naEkran(t.X,t.h+4.2*t.m,t.Z):null,bl=pvD<90||V.m==='karta';
+    vis(t.bd,q&&b&&bl);if(q&&b&&bl){txt(t.bd,b);const c='bd'+(b==='↓'?' p':'');if(t.bd.className!==c)t.bd.className=c;na(t.bd,q)}
+    const pp=q&&bl&&t.state==='picking'&&t.progress>0;vis(t.pb,pp);if(pp){na(t.pb,q,'translate(-50%,6px)');const w=Math.round(t.progress*100)+'%';if(t.pbi._w!==w){t.pbi.style.width=w;t.pbi._w=w}}}
+  const shown=[],ev=p=>p.special||(p.sayTo&&G.t>=p.sayFrom&&G.t<p.sayTo)||G.brk==='marenda';for(const p of allP())if(p.away){vis(p.bb,0);vis(p.nm,0)}
+  const max=V.m==='karta'&&V.d>55?4:7;
+  for(const p of people().sort((a,b)=>(ev(b)?1:0)-(ev(a)?1:0))){let s=TXTON?sayFor(p):null;const g=p.g.position,q=s||imena?naEkran(g.x,g.y+1.98*p.g.vs,g.z):null;if(!q||pvD>(ev(p)?110:55)||shown.length>=max)s=null;
+    if(s&&shown.some(o=>Math.abs(o[0]-q[0])<110&&Math.abs(o[1]-q[1])<26))s=null;vis(p.bb,s);if(s){shown.push(q);txt(p.bb,s);na(p.bb,q)}const n=imena&&q&&pvD<60&&!s;vis(p.nm,n);if(n)na(p.nm,q)}}
+
+/* ---------- dodir ---------- */
+const zr=new T.Vector3;function tloNa(sx,sy){zr.set(sx/SW*2-1,1-sy/SH*2,.5).unproject(cam).sub(cam.position).normalize();const o=cam.position;let a=0;for(let t=.5;t<420;t+=.4+t*.01){if(o.y+zr.y*t<visM(o.x+zr.x*t,o.z+zr.z*t)){let b=t;for(let i=0;i<12;i++){const m=(a+b)/2;if(o.y+zr.y*m<visM(o.x+zr.x*m,o.z+zr.z*m))b=m;else a=m}return{x:o.x+zr.x*b,z:o.z+zr.z*b}}a=t}return null}
+function maslinaNa(sx,sy){let n=null,b=1;const f=SH/2/Math.tan(cam.fov*Math.PI/360);for(const t of G.trees){const q=naEkran(t.X,t.h+2.1*t.m,t.Z);if(!q||V.m!=='karta'&&pvD>45)continue;const r=Math.max(30,2.3*t.m*f/pvD),d=Math.hypot(q[0]-sx,q[1]-sy)/r;if(d<b&&(V.m==='karta'||!n||pvD<n.ud)){if(V.m==='karta')b=d;n=t;t.ud=pvD}}return n}
+function dodir(sx,sy){const tr=G.tractor,q=naEkran(TRK.position.x,TRK.position.y+1,TRK.position.z);
+  if(tool!=='t'&&q&&Math.hypot(q[0]-sx,q[1]-sy)<Math.max(26,900/pvD)&&!tr.final&&!G.stopped){enterTractor();return}
+  if(tool==='r'){const t=maslinaNa(sx,sy);if(t)uRed(t)}
+  else{if(G.stopped||tr.final)return;const k=tloNa(sx,sy);if(!k)return;const x=kX(k.x),y=kY(k.z);if(!findPath(tr,{x,y})){toast('Tamo traktor ne može: to polje je još zatvoreno kolcima');return}if(TUT&&TUT.k===3)TUT.sent=1;tr.route=[{x:cl(x,60,W-60),y:cl(y,40,H-40),items:[],man:true}]}}
+function uRed(t){const qi=G.queue.indexOf(t);if(qi>=0){if(!laid(t)&&!t.slotRes.some(Boolean))G.queue.splice(qi,1);else toast('Tende su već na putu');return}
+  if(t.state==='ready'&&G.cur&&t.z!==G.cur.z){toast('Prvo se bere '+G.cur.ime+'.');return}
+  if(t.state==='ready'){t.help=Math.random()<.2;G.queue.push(t)}else toast(t.state==='done'?'Ova je obrana':'Ova već ima tende')}
+const ptrs=new Map();let pinch=null,drag=null;const gl=$('gl');
+const igra=()=>G&&!G.over&&!document.body.classList.contains('menu');
+gl.addEventListener('contextmenu',e=>e.preventDefault());
+gl.addEventListener('pointerdown',e=>{zatvori();if(!igra())return;try{gl.setPointerCapture(e.pointerId)}catch(_){}
+  const p={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,b:e.button,mv:false,l:false};ptrs.set(e.pointerId,p);
+  if(V.m==='hod'){if(e.pointerType!=='mouse'&&p.x<SW*.45&&p.y>SH*.3&&![...ptrs.values()].some(q=>q.l))p.l=true;return}
+  if(ptrs.size===2){if(J.on)stopJoy();pinch=stisak();drag=null}else if(ptrs.size===1)drag={steer:!G.stopped&&tool==='t'&&e.button!==2}});
+const stisak=()=>{const[a,b]=[...ptrs.values()];a.mv=b.mv=true;return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+gl.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p||!G)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(!p.mv&&Math.hypot(p.x-p.sx,p.y-p.sy)>8)p.mv=true;
+  if(V.m==='hod'){if(p.l){let x=(p.x-p.sx)/44,y=(p.y-p.sy)/44;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}HO.on=p.mv;HO.x=x;HO.y=y;const q=$('pal');q.hidden=!p.mv;q.style.left=p.sx+'px';q.style.top=p.sy+'px';q.firstChild.style.transform=`translate(${x*40}px,${y*40}px)`}else if(p.mv){V.hyaw+=dx*.0052;V.hpit=cl(V.hpit-dy*.0042,-1.2,1.2)}return}
+  if(pinch&&ptrs.size>=2){const n=stisak();if(V.m==='karta'){V.d*=pinch.d/n.d;let a=n.a-pinch.a;a=Math.atan2(Math.sin(a),Math.cos(a));V.yaw-=a+(n.x-pinch.x)*.003;V.pit=cl(V.pit+(n.y-pinch.y)*.005,.12,1.45)}else V.ko+=(n.x-pinch.x)*.006;pinch=n;return}
+  if(!drag||!p.mv)return;if(drag.steer){if(!J.on)startJoy(p);let x=p.x-p.sx,y=p.y-p.sy;const l=Math.hypot(x,y);if(l>38){x*=38/l;y*=38/l}J.dx=x;J.dy=y;joyDom()}
+  else if(V.m==='traktor')V.ko+=dx*.006;else if(p.b===2){V.yaw+=dx*.006;V.pit=cl(V.pit+dy*.005,.12,1.45)}
+  else{const m=2*Math.tan(cam.fov*Math.PI/360)*V.d/SH,c=Math.cos(V.yaw),s=Math.sin(V.yaw),b=dy*m/Math.max(.35,Math.sin(V.pit));V.x-=dx*m*c-b*s;V.z-=dx*m*s+b*c}});
+function gore(e){const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);if(p.l){HO.on=false;$('pal').hidden=true}if(J.on)stopJoy();
+  if(e.type==='pointerup'&&!p.mv&&p.b!==2&&igra()&&!pinch)dodir(p.x,p.y);if(ptrs.size<2&&pinch){pinch=null;drag=null}if(!ptrs.size)drag=null}
+gl.addEventListener('pointerup',gore);gl.addEventListener('pointercancel',gore);
+gl.addEventListener('wheel',e=>{e.preventDefault();if(igra()&&V.m==='karta')V.d*=Math.exp(e.deltaY*.0011)},{passive:false});
+function startJoy(p){if(TUT&&TUT.k===3)TUT.sent=1;J.on=true;J.x=p.sx;J.y=p.sy;J.dx=J.dy=0;joyDom()}
+addEventListener('keydown',e=>{if(e.key==='Escape'){info.hidden=true;zatvori();return}if(!igra()||e.ctrlKey||e.metaKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;tip.add(k==='Shift'?'shift':k);if(k.startsWith('Arrow')&&V.m!=='karta')e.preventDefault()});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;tip.delete(k==='Shift'?'shift':k)});addEventListener('blur',()=>{tip.clear();HO.beri=false});
+function tipke(dt){if(V.m==='karta'){const x=(tip.has('d')||tip.has('ArrowRight')?1:0)-(tip.has('a')||tip.has('ArrowLeft')?1:0),y=(tip.has('s')||tip.has('ArrowDown')?1:0)-(tip.has('w')||tip.has('ArrowUp')?1:0),v=V.d*.7*dt,c=Math.cos(V.yaw),s=Math.sin(V.yaw);V.x+=(x*c-y*s)*v;V.z+=(x*s+y*c)*v;V.yaw+=((tip.has('e')?1:0)-(tip.has('q')?1:0))*dt}
+  else if(V.m==='traktor'&&tool==='t'&&!ptrs.size){const x=(tip.has('d')||tip.has('ArrowRight')?1:0)-(tip.has('a')||tip.has('ArrowLeft')?1:0),y=(tip.has('s')||tip.has('ArrowDown')?1:0)-(tip.has('w')||tip.has('ArrowUp')?1:0);if(x||y){if(!J.tk){J.tk=1;startJoy({sx:SW/2,sy:SH*.7})}J.dx=x*30;J.dy=y*36;joyDom()}else if(J.tk){J.tk=0;stopJoy()}}}
+
+/* ---------- ti u maslinama: radnja uz ono što ti je blizu ---------- */
+let AK=null;function akcija(){AK=null;if(V.m==='hod'&&igra()&&!G.stopped){const x=kX(V.hx),y=kY(V.hz);let t=null,b=1e9;for(const q of G.trees){const d=Math.hypot(q.x-x,q.y-y);if(d<q.r+26&&d<b){b=d;t=q}}
+    if(t&&t.state==='picking'&&t.progress<cap(t)-1e-6)AK={n:'Beri',t,d:1};else if(t&&t.state==='ready'&&!G.queue.includes(t)&&G.cur&&t.z===G.cur.z)AK={n:'Traži tendu ovdje',f:()=>uRed(t)};
+    else if(Math.hypot(G.tractor.x-x,G.tractor.y-y)<50&&!G.tractor.final)AK={n:'Sjedni na traktor',f:enterTractor}}
+  const e=$('ak');vis(e,AK);if(AK)txt(e,AK.n);if(!AK||!AK.d){HO.beri=false;e.classList.remove('drz')}}
+{const e=$('ak');e.addEventListener('pointerdown',v=>{v.preventDefault();if(AK&&AK.d){HO.beri=true;e.classList.add('drz');try{e.setPointerCapture(v.pointerId)}catch(_){}}});const g=()=>{HO.beri=false;e.classList.remove('drz')};e.addEventListener('pointerup',g);e.addEventListener('pointercancel',g);e.onclick=()=>{if(AK&&AK.f)AK.f()};
+ e.addEventListener('keydown',v=>{if(v.key===' '&&AK&&AK.d){v.preventDefault();HO.beri=true}});e.addEventListener('keyup',g)}
+function mojaBerba(dt){if(!(HO.beri||V.m==='hod'&&tip.has(' '))||!AK||!AK.d||G.brk)return;const t=AK.t;if(t.state!=='picking')return;t.progress=Math.min(cap(t),t.progress+dt*1.6/t.work);if(t.progress>=1-1e-6){t.progress=1;t.state='picked';G.pickers.forEach(q=>{if(q.tree===t)q.tree=null});toast('Maslina je obrana, sad je treba istresti u kašete')}}
+
+/* ---------- izbornici: kao u programima na računalu ---------- */
+let stanje=false;const MEN={igra:()=>[['Pauza',()=>$('bPause').click(),paused],['Brzina',[1,2,3,4].map(n=>[n+'×',()=>{speed=n-1||4;if(n===1)speed=4;$('bSpeed').click()},speed===n])],0,['Upute',()=>{if(igra()){TUT={k:1};tutShow()}}],['Glavni izbornik',izadi]],
+ pogled:()=>[['Odozgo',()=>{if(tool==='t')setTool('r');pogled('karta')},V.m==='karta'],['Hodaj',()=>{if(tool==='t')setTool('r');pogled('hod')},V.m==='hod'],['Iza traktora',()=>pogled('traktor'),V.m==='traktor'],0,['Pokaži polje',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri()}],['Pokaži cijelu njivu',()=>{if(tool==='t')setTool('r');pogled('karta');uokviri(1)}]],
+ prikaz:()=>[['Što govore',()=>{TXTON=!TXTON;pamti('berba-tekst',TXTON?'1':'0')},TXTON],['Imena',()=>{imena=!imena;pamti('berba-3d-imena',imena?'1':'0')},imena],['Stanje berbe',()=>{stanje=!stanje;$('stats').hidden=!stanje},stanje],0,['Kvaliteta',['Lijepo','Brzo'].map(k=>[k,()=>{kval=k;pamti('berba-3d-kval',k);primijeni();mjeri()},kval===k])]]};
+function primijeni(){const b=kval==='Brzo';sun.shadow.mapSize.setScalar(b?1024:2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}lisM.forEach(m=>m.castShadow=!b);sjP=0}
+function zatvori(){document.querySelectorAll('.izb').forEach(e=>e.remove());document.querySelectorAll('#bar [data-m]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function otvori(L,x,y,pod){const m=mk('div','izb',document.body);m.setAttribute('role','menu');for(const s of L){if(!s){mk('hr','',m);continue}const b=mk('button',s[2]?'ck':'',m);b.textContent=s[0];b.setAttribute('role','menuitem');
+    if(Array.isArray(s[1])){b.classList.add('sub');const o=()=>{m.querySelectorAll('.on').forEach(q=>q.classList.remove('on'));document.querySelectorAll('.pod').forEach(q=>q.remove());b.classList.add('on');const r=b.getBoundingClientRect();otvori(s[1],r.right,r.top,true)};b.onclick=o;b.onpointerenter=e=>{if(e.pointerType==='mouse')o()}}
+    else{b.onclick=()=>{zatvori();s[1]()};if(!pod)b.onpointerenter=e=>{if(e.pointerType==='mouse')document.querySelectorAll('.pod').forEach(q=>q.remove())}}}
+  if(pod){m.classList.add('pod');m.style.minWidth='110px'}m.style.left=Math.max(4,Math.min(x,SW-m.offsetWidth-4))+'px';m.style.top=Math.min(y,SH-m.offsetHeight-8)+'px'}
+document.querySelectorAll('#bar [data-m]').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';zatvori();if(o)return;b.setAttribute('aria-expanded','true');const r=b.getBoundingClientRect();otvori(MEN[b.dataset.m](),r.left,r.bottom)});
+let izA=0;function izadi(){if(!G||G.over){demo();showMenu();return}if(!izA){izA=1;toast('Današnji dan se neće spremiti. Ponovi Igra, Glavni izbornik za izlaz.');setTimeout(()=>izA=0,8000);return}izA=0;TUT=null;tutShow();if(J.on)stopJoy();demo();showMenu()}
+$('endCard').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='nova')writeSave(freshSave());demo();showMenu()});
+/* ---------- petlja ---------- */
+function demo(){newGame('demo');G.demo=true;G.over=true;G.clock=8.6*60}
+let hudT=0,spor=0,brz=0;
+function slika(dt){uT.value+=TIHO?0:dt;svjetlo(G.demo?530:G.clock);akcija();dinamika(paused&&!G.demo?0:dt);kamera(dt);cam.updateMatrixWorld();uK.value.copy(cam.position);nebo.position.copy(cam.position);sjene();R.render(S,cam);if(!document.body.classList.contains('menu'))natpisi()}
+function petlja(ts){requestAnimationFrame(petlja);if(document.hidden){last=0;return}const pr=last?(ts-last)/1000:0,dt=Math.min(.1,pr);last=ts;tipke(dt);
+  if(G&&!paused&&!G.over){try{for(let i=0;i<speed;i++)update(dt)}catch(e){if(!G.errShown){G.errShown=1;toast('Greška u igri: '+e.message)}console.error(e)}}
+  slika(dt);hudT+=dt;if(hudT>.25){hud();hudT=0}
+  if(pr>0&&pr<.5&&kval==='Lijepo'){if(pr>.03)spor++;else spor=Math.max(0,spor-1);if(spor>70&&omj>.9){spor=0;omj=Math.max(.9,omj-.25);mjeri()}}}
+primijeni();mjeri();demo();
+if(!window.__proba)requestAnimationFrame(petlja);else window.__p={get G(){return G},V,update,slika,startGame,pogled,uokviri,setTool,mjeri,R,cam,uRed,HO,get TUT(){return TUT},set TUT(v){TUT=v},hud,J,tloNa,dodir,mX,mZ,kX,kY};
+</script></body></html>
